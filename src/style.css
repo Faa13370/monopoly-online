@@ -65,3 +65,35 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .pulse-dot{width:7px;height:7px;border-radius:50%;background:#36815b;box-shadow:0 0 0 4px #36815b20}
 .leave-button{display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:10px 14px;background:transparent;border:1px solid #b9a985;color:#806f4c;font-size:11px;font-weight:800;cursor:pointer}
 @media(max-width:520px){.lobby{padding-top:38px}.room-code-card,.players-card{padding:16px}.room-code-card strong{font-size:36px}}
+
+/* Live Monopoly board */
+.start-button{max-width:460px;margin:22px auto 0}
+.start-hint{text-align:center;color:#8a8069;font-size:12px;margin:18px 0}
+.game-screen{max-width:1050px;margin:0 auto;padding:38px 18px 46px;position:relative;z-index:1}
+.game-heading{text-align:center;margin-bottom:22px}
+.game-heading h1{font:800 clamp(42px,7vw,64px) Georgia,serif;color:#173d32;margin:12px 0}
+.game-heading h1 span{color:#c93432}
+.game-code{font-size:10px;letter-spacing:1px;color:#8a6e3e;margin-top:12px}
+.game-code b{font-size:14px;color:#c93432;letter-spacing:3px;margin-left:8px}
+.board-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;background:#1d493b;border:5px solid #1d493b;padding:5px;box-shadow:6px 7px 0 #c9b88f}
+.board-cell{min-height:82px;background:#fffaf0;border:1px solid #d8c9a8;padding:6px 4px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;overflow:hidden}
+.board-cell small{font-size:8px;color:#9c8962}
+.board-cell b{font:700 9px/1.2 Georgia,serif;color:#29483a;overflow-wrap:anywhere}
+.start-cell{background:#e4f0df;border:2px solid #36815b}
+.tokens{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin-top:auto}
+.tokens i,.game-player>i{width:19px;height:19px;border:2px solid #173d32;border-radius:50%;display:grid;place-items:center;color:white;font-size:9px;font-style:normal;font-weight:900;text-shadow:0 1px 2px #0008}
+.game-lower{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px auto;max-width:850px;align-items:start}
+.game-players{margin:0;max-width:none}
+.game-player{display:flex;align-items:center;gap:9px;padding:10px 2px;border-bottom:1px solid #eee7d8;color:#29483a;font-size:12px}
+.game-player strong{margin-left:auto;font-size:12px;color:#173d32}
+.game-player em{font-style:normal;font-size:8px;letter-spacing:1px;color:#c93432;font-weight:900}
+.active-player{background:#f1e7cf;margin:0 -8px;padding-left:8px;padding-right:8px}
+.turn-card{background:#fffaf0;border:2px solid #183c32;box-shadow:5px 6px 0 #c9b88f;padding:20px;color:#29483a}
+.turn-label{font-size:9px;letter-spacing:2px;font-weight:900;color:#c93432}
+.turn-card h2{font:700 23px Georgia,serif;margin:12px 0 8px}
+.turn-card p{font-size:12px;line-height:1.6;color:#7d806f}
+.dice-pair{display:flex;align-items:center;gap:8px;margin:14px 0}
+.dice-pair b{width:38px;height:38px;background:white;border:2px solid #1d493b;border-radius:7px;display:grid;place-items:center;font-size:20px;color:#c93432;box-shadow:2px 3px 0 #c9b88f}
+.dice-pair small{font-size:10px;color:#8a8069;margin-left:5px}
+.turn-card .primary{margin-top:16px}
+@media(max-width:620px){.game-screen{padding:26px 10px}.board-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px;border-width:3px}.board-cell{min-height:68px;padding:4px 2px}.board-cell b{font-size:8px}.game-lower{grid-template-columns:1fr}.game-heading .lead{font-size:12px}.game-players,.turn-card{width:100%}}
