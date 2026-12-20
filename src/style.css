@@ -41,3 +41,27 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .features svg{color:#c93432}.features b{font-family:Georgia;color:#173d32}.features span{color:#858675}footer{position:relative;color:#918363}footer span{color:#c93432}
 @media(min-width:700px){.hero{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:center}.hero>.eyebrow,.hero>h1,.hero>.lead,.hero>.stamp{grid-column:1}.hero>.mascot-wrap{grid-column:2;grid-row:1/5;align-self:center}.panel,.features{grid-column:1/3}}
 @media(max-width:520px){.hero{padding-top:44px}.hero h1{font-size:64px}.mascot-wrap{transform:scale(.9);margin-top:12px;margin-bottom:0}.panel{margin-top:0}.features{gap:5px}.features b{font-size:10px}.features span{font-size:9px}}
+
+/* Multiplayer lobby */
+.lobby{max-width:620px;margin:0 auto;padding:54px 22px 42px;text-align:center;position:relative;z-index:1}
+.lobby h1{font-family:Georgia,serif;font-size:clamp(42px,8vw,66px);letter-spacing:-2px;margin:18px 0 12px;color:#173d32}
+.lobby h1 span{color:#c93432}
+.room-code-card,.players-card{background:#fffaf0;border:2px solid #183c32;box-shadow:5px 6px 0 #c9b88f;margin:24px auto 0;max-width:460px;padding:20px}
+.room-code-card{display:flex;flex-direction:column;align-items:center;gap:8px}
+.room-code-card>span{font-size:9px;letter-spacing:2px;font-weight:900;color:#92794d}
+.room-code-card strong{font-family:Georgia,serif;font-size:42px;letter-spacing:8px;color:#c93432}
+.room-code-card button{display:flex;align-items:center;gap:8px;background:#1d493b;color:#fff8e8;border:0;padding:11px 16px;font-size:11px;font-weight:800;cursor:pointer}
+.room-code-card small{font-size:11px;color:#36815b}
+.players-card{text-align:left}
+.players-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5dcc8;padding-bottom:13px}
+.players-head b,.players-head small{display:block}.players-head b{font-family:Georgia;font-size:17px}.players-head small{font-size:10px;color:#8a8b78;margin-top:4px}
+.players-head>span{font-family:Georgia;font-size:20px;color:#c93432;font-weight:800}
+.player-list{padding-top:6px}
+.player-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #eee7d8;font-size:13px;color:#29483a}
+.player-token{width:30px;height:30px;border:2px solid #183c32;border-radius:50%;display:grid;place-items:center;color:white;font-weight:900;text-shadow:0 1px 2px #0008;flex:none}
+.host-tag{margin-left:auto;font-size:8px;letter-spacing:1px;font-weight:900;color:#98773e;background:#f0e5c9;padding:5px 7px}
+.waiting-slot{color:#aaa997;font-size:11px}.waiting-slot .player-token{background:#eee8d9;color:#aaa997;border:1px dashed #c8bda6}
+.lobby-note{display:flex;align-items:center;justify-content:center;gap:8px;color:#858675;font-size:10px;padding-top:15px}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:#36815b;box-shadow:0 0 0 4px #36815b20}
+.leave-button{display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:10px 14px;background:transparent;border:1px solid #b9a985;color:#806f4c;font-size:11px;font-weight:800;cursor:pointer}
+@media(max-width:520px){.lobby{padding-top:38px}.room-code-card,.players-card{padding:16px}.room-code-card strong{font-size:36px}}
