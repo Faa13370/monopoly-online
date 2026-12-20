@@ -97,3 +97,5 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .dice-pair small{font-size:10px;color:#8a8069;margin-left:5px}
 .turn-card .primary{margin-top:16px}
 @media(max-width:620px){.game-screen{padding:26px 10px}.board-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px;border-width:3px}.board-cell{min-height:68px;padding:4px 2px}.board-cell b{font-size:8px}.game-lower{grid-template-columns:1fr}.game-heading .lead{font-size:12px}.game-players,.turn-card{width:100%}}
+
+.owned-mark{font-size:7px;font-weight:900;letter-spacing:.5px;color:#c93432;background:#f2dfd2;padding:2px 4px;margin-top:2px}.buy-button{background:#36815b!important;margin-bottom:8px}
