@@ -29,7 +29,7 @@ function makeToken(type,color,group){
  g.position.y=.1;return g;
 }
 export default function CityBoard({players,properties,selectedSpace,onSelectSpace,activePlayerId}){
- const host=useRef(null);
+ const host=useRef(null);const playersRef=useRef(players);const propertiesRef=useRef(properties);const selectRef=useRef(onSelectSpace);playersRef.current=players;propertiesRef.current=properties;selectRef.current=onSelectSpace;
  useEffect(()=>{
   const root=host.current;if(!root)return;
   const scene=new THREE.Scene();scene.background=new THREE.Color('#d8e4dc');scene.fog=new THREE.Fog('#d8e4dc',18,34);
@@ -54,25 +54,25 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
    else if([0,10,20,30].includes(i)){building(tile,0,.02,'#c9a66c',i);if(i===10||i===30){box(.7,.12,.7,'#8c9a88',0,.3,0,tile);for(let k=-1;k<=1;k++)box(.05,.4,.05,'#555e58',k*.25,.52,.3,tile);}}
    else if(![2,4,7,17,22,33,36,38].includes(i)){building(tile,0,.02,groupColors[i]||'#b8b8a8',i);}
    if([2,7,17,22,33,36].includes(i)){cylinder(.22,.22,.05,'#d7b85f',0,.34,0,tile,20);const q=box(.05,.3,.05,'#fff0b0',0,.52,0,tile);q.rotation.z=.4;}
-   const prop=properties.find(p=>p.board_index===i);if(prop?.owner_player_id){const owner=players.find(p=>p.id===prop.owner_player_id);cylinder(.16,.16,.025,owner?.color||'#ffffff',.25,.32,.25,tile,16);}
+   const prop=propertiesRef.current.find(p=>p.board_index===i);if(prop?.owner_player_id){const owner=players.find(p=>p.id===prop.owner_player_id);cylinder(.16,.16,.025,owner?.color||'#ffffff',.25,.32,.25,tile,16);}
    if(prop?.houses){for(let n=0;n<prop.houses;n++){box(.12,.13,.12,'#3f9b55',-.25+(n%2)*.17,.31, .22+Math.floor(n/2)*.14,tile);}}
    if(prop?.has_hotel){box(.28,.26,.2,'#d64a3d',-.22,.38,.22,tile);}
   }
   // Tokens have distinct silhouettes and interpolate tile-by-tile.
-  players.forEach((p,index)=>{const g=new THREE.Group();city.add(g);const model=makeToken(index%5,p.color||COLORS[index%8],g);tokenGroups.set(p.id,{group:g,model,from:p.position||0,to:p.position||0,start:performance.now(),duration:0});});
+  playersRef.current.forEach((p,index)=>{const g=new THREE.Group();city.add(g);const model=makeToken(index%5,p.color||COLORS[index%8],g);tokenGroups.set(p.id,{group:g,model,from:p.position||0,to:p.position||0,start:performance.now(),duration:0});});
   // Label plates are 3D geometry, no emoji or raster token sprites.
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();const pickables=[];
   tiles.forEach((t,i)=>{t.userData.spaceIndex=i;pickables.push(t.children[0]);});
-  function click(e){const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(pickables,false);if(hits.length){const idx=pickables.indexOf(hits[0].object);if(idx>=0)onSelectSpace?.(idx);}}
+  function click(e){const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(pickables,false);if(hits.length){const idx=pickables.indexOf(hits[0].object);if(idx>=0)selectRef.current?.(idx);}}
   renderer.domElement.addEventListener('click',click);
   let frame=0;let previous={};let alive=true;
   function animate(now){if(!alive)return;frame=requestAnimationFrame(animate);controls.update();
-   tokenGroups.forEach((t,id)=>{const p=players.find(x=>x.id===id);if(!p)return;const target=Math.max(0,Math.min(39,p.position||0));if(t.to!==target){t.from=t.group.userData.position??t.to;t.to=target;t.start=now;t.duration=650*Math.max(1,(target-t.from+40)%40);t.group.userData.position=t.from;}
+   tokenGroups.forEach((t,id)=>{const p=playersRef.current.find(x=>x.id===id);if(!p)return;const target=Math.max(0,Math.min(39,p.position||0));if(t.to!==target){t.from=t.group.userData.position??t.to;t.to=target;t.start=now;t.duration=650*Math.max(1,(target-t.from+40)%40);t.group.userData.position=t.from;}
     let progress=t.duration?Math.min(1,(now-t.start)/t.duration):1;const steps=(t.to-t.from+40)%40;const stepProgress=progress*steps;const whole=Math.floor(stepProgress),part=stepProgress-whole;const a=(t.from+whole)%40,b=(a+1)%40;const pa=pos(a),pb=pos(b);const x=pa[0]+(pb[0]-pa[0])*part,z=pa[1]+(pb[1]-pa[1])*part;t.group.position.set(x,.25+Math.sin(part*Math.PI)*.16,z);t.model.rotation.y=Math.sin(now*.003)*.08;if(progress>=1){t.duration=0;t.group.userData.position=t.to;}});
    renderer.render(scene,camera);
   }animate(performance.now());
   const resize=()=>{const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};const ro=new ResizeObserver(resize);ro.observe(root);
   return()=>{alive=false;cancelAnimationFrame(frame);ro.disconnect();renderer.domElement.removeEventListener('click',click);controls.dispose();renderer.dispose();root.removeChild(renderer.domElement);};
- },[players,properties,onSelectSpace]);
+ },[]);
  return <div className="city-board-wrap"><div className="city-hud"><span>3D ГОРОД</span><small>Потяни, чтобы повернуть · масштабируй двумя пальцами</small></div><div ref={host} className="city-board-canvas"/></div>;
 }
