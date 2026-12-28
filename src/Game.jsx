@@ -1,7 +1,70 @@
 import React,{useEffect,useState}from'react';
 import{Dice5,ArrowRight,LogOut,Landmark}from'lucide-react';
+
 const spaces=['СТАРТ','Средиземноморье','Казна','Балтийский проспект','Налог','Вокзал','Ориентальная улица','Шанс','Верджиния-авеню','Коннектикут','ТЮРЬМА / ПОСЕЩЕНИЕ','Сент-Чарльз','Электрокомпания','Стейтс-авеню','Вирджиния','Вокзал','Сент-Джеймс','Казна','Теннесси','Нью-Йорк','БЕСПЛАТНАЯ СТОЯНКА','Кентукки','Шанс','Индиана','Иллинойс','Вокзал','Атлантик','Вентнор','Водоканал','Марвин','В ТЮРЬМУ','Пасифик','Норт-Каролина','Казна','Пенсильвания','Короткая линия','Шанс','Парк-плейс','Сверхналог','Бродвей'];
 const colors={1:'#8bc5d8',3:'#8bc5d8',6:'#e58caa',8:'#e58caa',9:'#e58caa',11:'#e87555',13:'#e87555',14:'#e87555',16:'#edbd55',18:'#edbd55',19:'#edbd55',21:'#c84e43',23:'#c84e43',24:'#c84e43',26:'#d9bd85',27:'#d9bd85',29:'#d9bd85',31:'#8dbb83',32:'#8dbb83',34:'#8dbb83',37:'#7e83b9',39:'#7e83b9'};
+const prices={1:60,3:60,5:200,6:100,8:100,9:120,11:140,12:150,13:140,14:160,15:200,16:180,18:180,19:200,21:220,23:220,24:240,25:200,26:260,27:260,28:150,29:280,31:300,32:300,34:320,35:200,37:350,39:400};
+const types={5:'Железная дорога',15:'Железная дорога',25:'Железная дорога',35:'Железная дорога',12:'Коммунальное предприятие',28:'Коммунальное предприятие',2:'Общественная казна',7:'Шанс',17:'Общественная казна',22:'Шанс',33:'Общественная казна',36:'Шанс',4:'Налог',38:'Сверхналог',10:'Тюрьма / посещение',20:'Бесплатная стоянка',30:'Отправляйтесь в тюрьму',0:'Старт'};
 function boardPosition(i){if(i===0)return{gridRow:11,gridColumn:11};if(i<=9)return{gridRow:11,gridColumn:11-i};if(i===10)return{gridRow:11,gridColumn:1};if(i<=19)return{gridRow:21-i,gridColumn:1};if(i===20)return{gridRow:1,gridColumn:1};if(i<=29)return{gridRow:1,gridColumn:i-19};if(i===30)return{gridRow:1,gridColumn:11};return{gridRow:i-29,gridColumn:11};}
-export default function Game({roomInfo,players,game,myUserId,db,onLeave}){const[busy,setBusy]=useState(false);const[msg,setMsg]=useState('');const[properties,setProperties]=useState([]);useEffect(()=>{let live=true;const load=async()=>{const{data}=await db.from('mono_properties').select('board_index,owner_player_id').eq('room_id',roomInfo.id);if(live)setProperties(data||[])};load();const channel=db.channel('mono-properties-'+roomInfo.id).on('postgres_changes',{event:'*',schema:'public',table:'mono_properties',filter:'room_id=eq.'+roomInfo.id},load).subscribe();return()=>{live=false;db.removeChannel(channel)}},[roomInfo.id,db]);const current=players.find(p=>p.id===game.current_player_id);const mine=players.find(p=>p.user_id===myUserId);const myTurn=!!mine&&mine.id===game.current_player_id;const roll=game.board_state?.last_roll;const landed=roll?.position;const own=properties.find(p=>p.board_index===landed);const buyable=[1,3,5,6,8,9,11,12,13,14,15,16,18,19,21,23,24,25,26,27,28,29,31,32,34,35,37,39];async function action(fn){setBusy(true);setMsg('');const{data,error}=await db.rpc(fn,{p_room_id:roomInfo.id});if(error)setMsg(error.message);else if(fn==='roll_mono_dice')setMsg(data.rent_paid?'Ты заплатил аренду: '+data.rent_paid+' ₽.':(data.salary?'Ты прошёл старт и получил 200 ₽.':'Кубики брошены.'));else if(fn==='buy_mono_property')setMsg('Недвижимость куплена за '+data.price+' ₽.');else setMsg('Ход передан следующему игроку.');setBusy(false)}
-return <main><nav><div className="brand"><span className="brandmark">M</span><span>МОНОПОЛИЯ<small>ИГРА ДЛЯ ДРУЗЕЙ</small></span></div><div className="navright"><span className="online"><i/> ПАРТИЯ ИДЁТ</span></div></nav><section className="game-screen"><div className="game-heading"><div className="eyebrow">ИГРА НАЧАЛАСЬ · ХОД {game.turn_number}</div><h1>Монополия<span>.</span></h1><p className="lead">Комната {roomInfo.code} · Бросай кубики и двигайся по полю.</p></div><div className="board-shell"><div className="classic-board">{spaces.map((s,i)=>{const pos=boardPosition(i);const playersHere=players.filter(p=>p.position===i);const property=properties.find(p=>p.board_index===i);const corner=[0,10,20,30].includes(i);return <div className={'board-cell classic-cell '+(corner?'board-corner':'')+(i===landed?' landed-cell':'')} style={{...pos,'--property-color':colors[i]||'transparent'}} key={i}><small>{i}</small><b>{s}</b>{property?.owner_player_id&&<span className="owned-mark">КУПЛЕНО</span>}<div className="tokens">{playersHere.map(p=><i key={p.id} title={p.nickname} style={{background:p.color}}>{p.nickname.slice(0,1).toUpperCase()}</i>)}</div></div>})}<div className="board-center"><div className="center-brand">МОНОПОЛИЯ</div><Landmark size={34}/><b>ПОКУПАЙ · СТРОЙ · ПОБЕЖДАЙ</b><div className="center-players">{players.map(p=><span key={p.id} style={{'--token':p.color}}>{p.nickname}</span>)}</div></div></div></div><div className="game-lower"><div className="players-card game-players"><div className="players-head"><div><b>Игроки</b><small>Баланс каждого участника</small></div><span>{players.length}/8</span></div>{players.map(p=><div className={'game-player '+(p.id===game.current_player_id?'active-player':'')} key={p.id}><i style={{background:p.color}}/><b>{p.nickname}{p.user_id===myUserId?' (ты)':''}</b><strong>{p.cash} ₽</strong>{p.id===game.current_player_id&&<em>ХОД</em>}</div>)}</div><div className="turn-card"><div className="turn-label">{myTurn?'ТВОЙ ХОД':'ХОД ИГРОКА: '+(current?.nickname||'—')}</div><h2>{myTurn?'Твой следующий шаг':'Ожидаем соперника'}</h2><p>{myTurn?(game.board_state?.phase==='await_roll'?'Нажми кнопку и брось два кубика.':'Ты переместился. Передай ход следующему игроку.'):'Когда соперник завершит ход, управление перейдёт к тебе.'}</p>{roll&&<div className="dice-pair"><b>{roll.dice[0]}</b><b>{roll.dice[1]}</b><small>Последний бросок</small></div>}{myTurn&&game.board_state?.phase==='await_roll'&&<button className="primary" disabled={busy} onClick={()=>action('roll_mono_dice')}><Dice5 size={18}/> {busy?'БРОСАЕМ…':'БРОСИТЬ КУБИКИ'}</button>}{myTurn&&game.board_state?.phase==='await_action'&&buyable.includes(landed)&&!own?.owner_player_id&&!roll?.bought&&<button className="primary buy-button" disabled={busy} onClick={()=>action('buy_mono_property')}>КУПИТЬ КЛЕТКУ</button>}{myTurn&&game.board_state?.phase==='await_action'&&<button className="primary" disabled={busy} onClick={()=>action('end_mono_turn')}>{busy?'ПОДОЖДИ…':'ЗАВЕРШИТЬ ХОД'} <ArrowRight size={18}/></button>}{msg&&<div className="message">{msg}</div>}</div></div><button className="leave-button" onClick={onLeave}><LogOut size={16}/> Выйти в главное меню</button></section><footer>МОНОПОЛИЯ · ИГРОВОЙ ВЕЧЕР · ДО 8 ИГРОКОВ</footer></main>}
+
+export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
+ const[busy,setBusy]=useState(false);
+ const[msg,setMsg]=useState('');
+ const[properties,setProperties]=useState([]);
+ useEffect(()=>{
+  let live=true;
+  const load=async()=>{const{data}=await db.from('mono_properties').select('board_index,owner_player_id,houses,has_hotel,is_mortgaged').eq('room_id',roomInfo.id);if(live)setProperties(data||[])};
+  load();
+  const channel=db.channel('mono-properties-'+roomInfo.id).on('postgres_changes',{event:'*',schema:'public',table:'mono_properties',filter:'room_id=eq.'+roomInfo.id},load).subscribe();
+  return()=>{live=false;db.removeChannel(channel)};
+ },[roomInfo.id,db]);
+
+ const current=players.find(p=>p.id===game.current_player_id);
+ const mine=players.find(p=>p.user_id===myUserId);
+ const myTurn=!!mine&&mine.id===game.current_player_id;
+ const roll=game.board_state?.last_roll;
+ const landed=roll?.position;
+ const own=properties.find(p=>p.board_index===landed);
+ const owner=own?.owner_player_id?players.find(p=>p.id===own.owner_player_id):null;
+ const price=prices[landed];
+ const buyable=Object.keys(prices).map(Number);
+ const rent=price?(landed===5||landed===15||landed===25||landed===35?50:(landed===12||landed===28?(roll?.dice?.reduce((a,b)=>a+b,0)||0)*4:Math.max(2,Math.round(price*.1))):0;
+ async function action(fn){
+  setBusy(true);setMsg('');
+  try{
+   const{data,error}=await db.rpc(fn,{p_room_id:roomInfo.id});
+   if(error)throw error;
+   if(fn==='roll_mono_dice')setMsg(data.rent_paid?'Ты заплатил аренду: '+data.rent_paid+' ₽.':(data.salary?'Ты прошёл старт и получил 200 ₽.':'Кубики брошены.'));
+   else if(fn==='buy_mono_property')setMsg('Недвижимость куплена за '+data.price+' ₽.');
+   else setMsg('Ход передан следующему игроку.');
+  }catch(error){setMsg(error.message||'Не удалось выполнить действие.')}
+  finally{setBusy(false)}
+ }
+
+ return <main>
+  <nav><div className="brand"><span className="brandmark">M</span><span>МОНОПОЛИЯ<small>ИГРА ДЛЯ ДРУЗЕЙ</small></span></div><div className="navright"><span className="online"><i/> ПАРТИЯ ИДЁТ</span></div></nav>
+  <section className="game-screen">
+   <div className="game-heading"><div className="eyebrow">ИГРА НАЧАЛАСЬ · ХОД {game.turn_number}</div><h1>Монополия<span>.</span></h1><p className="lead">Комната {roomInfo.code} · Бросай кубики и двигайся по полю.</p></div>
+   <div className="board-shell"><div className="classic-board">
+    {spaces.map((s,i)=>{const pos=boardPosition(i);const playersHere=players.filter(p=>p.position===i);const property=properties.find(p=>p.board_index===i);const propertyOwner=property?.owner_player_id?players.find(p=>p.id===property.owner_player_id):null;const corner=[0,10,20,30].includes(i);return <div className={'board-cell classic-cell '+(corner?'board-corner':'')+(i===landed?' landed-cell':'')} style={{...pos,'--property-color':colors[i]||'transparent'}} key={i}><small>{i}</small><b>{s}</b>{propertyOwner&&<span className="owned-mark">{propertyOwner.nickname}</span>}<div className="tokens">{playersHere.map(p=><i key={p.id} title={p.nickname} style={{background:p.color}}>{p.nickname.slice(0,1).toUpperCase()}</i>)}</div></div>})}
+    <div className="board-center"><div className="center-brand">МОНОПОЛИЯ</div><Landmark size={34}/><b>ПОКУПАЙ · СТРОЙ · ПОБЕЖДАЙ</b><div className="center-players">{players.map(p=><span key={p.id} style={{'--token':p.color}}>{p.nickname}</span>)}</div></div>
+   </div></div>
+   <div className="game-lower">
+    <div className="players-card game-players"><div className="players-head"><div><b>Игроки</b><small>Баланс каждого участника</small></div><span>{players.length}/8</span></div>{players.map(p=><div className={'game-player '+(p.id===game.current_player_id?'active-player':'')} key={p.id}><i style={{background:p.color}}/><b>{p.nickname}{p.user_id===myUserId?' (ты)':''}</b><strong>{p.cash} ₽</strong>{p.id===game.current_player_id&&<em>ХОД</em>}</div>)}</div>
+    <div className="turn-card">
+     <div className="turn-label">{myTurn?'ТВОЙ ХОД':'ХОД ИГРОКА: '+(current?.nickname||'—')}</div>
+     <h2>{myTurn?'Твой следующий шаг':'Ожидаем соперника'}</h2>
+     <p>{myTurn?(game.board_state?.phase==='await_roll'?'Нажми кнопку и брось два кубика.':'Ты переместился. Передай ход следующему игроку.'):'Когда соперник завершит ход, управление перейдёт к тебе.'}</p>
+     {roll&&<div className="dice-pair"><b>{roll.dice[0]}</b><b>{roll.dice[1]}</b><small>Последний бросок</small></div>}
+     {roll&&landed!==undefined&&<div className="landing-card"><div className="landing-color" style={{background:colors[landed]||'#d9bd85'}}/><div className="landing-content"><span>{types[landed]||'Улица'}</span><b>{spaces[landed]}</b>{price?(<small>Стоимость: {price} ₽ · {owner?('Владелец: '+owner.nickname):'Свободна для покупки'}</small>):<small>{landed===0?'При прохождении старта начисляется 200 ₽.':landed===4?'Налог: оплата пока не реализована.':landed===38?'Сверхналог: оплата пока не реализована.':'Специальная клетка'}</small>}{owner&&owner.id!==mine?.id&&<small className="rent-note">Аренда по текущим правилам: {rent} ₽</small>}</div></div>}
+     {myTurn&&game.board_state?.phase==='await_roll'&&<button className="primary" disabled={busy} onClick={()=>action('roll_mono_dice')}><Dice5 size={18}/> {busy?'БРОСАЕМ…':'БРОСИТЬ КУБИКИ'}</button>}
+     {myTurn&&game.board_state?.phase==='await_action'&&buyable.includes(landed)&&!own?.owner_player_id&&!roll?.bought&&<button className="primary buy-button" disabled={busy} onClick={()=>action('buy_mono_property')}>КУПИТЬ ЗА {price} ₽</button>}
+     {myTurn&&game.board_state?.phase==='await_action'&&<button className="primary" disabled={busy} onClick={()=>action('end_mono_turn')}>{busy?'ПОДОЖДИ…':'ЗАВЕРШИТЬ ХОД'} <ArrowRight size={18}/></button>}
+     {msg&&<div className="message">{msg}</div>}
+    </div>
+   </div>
+   <button className="leave-button" onClick={onLeave}><LogOut size={16}/> Выйти в главное меню</button>
+  </section>
+  <footer>МОНОПОЛИЯ · ИГРОВОЙ ВЕЧЕР · ДО 8 ИГРОКОВ</footer>
+ </main>
+}
