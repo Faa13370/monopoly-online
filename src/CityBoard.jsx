@@ -22,9 +22,12 @@ function building(group,x,z,color,kind=0){
 function makeToken(type,color,group){
  const g=new THREE.Group();group.add(g);cylinder(.24,.24,.09,'#d5b879',0,.07,0,g,24);
  if(type===1){cylinder(.16,.16,.28,'#242b2b',0,.27,0,g);cylinder(.3,.3,.055,'#202626',0,.14,0,g,24);cylinder(.12,.12,.04,color,0,.42,0,g);}
- else if(type===2){const body=box(.34,.13,.2,color,0,.2,0,g);body.rotation.z=.06;for(const x of [-.12,.12])for(const z of [-.13,.13])cylinder(.055,.055,.035,'#202020',x,.12,z,g,12);box(.16,.12,.16,color,.02,.32,-.01,g);}
+ else if(type===0||type===2){const body=box(.34,.13,.2,color,0,.2,0,g);body.rotation.z=.06;for(const x of [-.12,.12])for(const z of [-.13,.13])cylinder(.055,.055,.035,'#202020',x,.12,z,g,12);box(.16,.12,.16,color,.02,.32,-.01,g);}
  else if(type===3){box(.32,.2,.12,color,0,.24,0,g);const nose=new THREE.Mesh(new THREE.ConeGeometry(.13,.28,4),mat(color));nose.rotation.x=Math.PI/2;nose.position.set(0,.24,-.17);g.add(nose);cylinder(.06,.06,.28,'#e6dfc8',0,.46,0,g);}
  else if(type===4){cylinder(.14,.18,.27,'#b77a48',0,.25,0,g);const head=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat('#b77a48'));head.position.set(0,.46,-.04);g.add(head);for(const x of [-.1,.1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.055,.15,6),mat('#8d5938'));ear.position.set(x,.57,-.03);g.add(ear);}}
+ else if(type===5){const leg=cylinder(.11,.13,.27,color,-.06,.23,.02,g);leg.rotation.z=-.25;box(.28,.12,.19,color,.08,.17,-.08,g);box(.12,.2,.1,color,-.04,.42,.02,g);}
+ else if(type===6){cylinder(.14,.14,.25,color,0,.24,0,g);const head=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(color));head.position.set(0,.43,-.04);g.add(head);for(const x of [-.1,.1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.06,.18,6),mat(color));ear.position.set(x,.59,-.04);g.add(ear);}}
+ else if(type===7){const body=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),mat('#e6b83f'));body.scale.set(1,.8,1.25);body.position.set(0,.27,0);g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),mat('#e6b83f'));head.position.set(0,.45,-.15);g.add(head);const beak=new THREE.Mesh(new THREE.ConeGeometry(.06,.18,6),mat('#e98235'));beak.rotation.x=Math.PI/2;beak.position.set(0,.43,-.29);g.add(beak);}
  else {cylinder(.14,.2,.3,color,0,.25,0,g);cylinder(.23,.23,.045,'#d5b879',0,.43,0,g);}
  g.position.y=.1;return g;
 }
@@ -59,7 +62,7 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
    if(prop?.has_hotel){box(.28,.26,.2,'#d64a3d',-.22,.38,.22,tile);}
   }
   // Tokens have distinct silhouettes and interpolate tile-by-tile.
-  playersRef.current.forEach((p,index)=>{const g=new THREE.Group();const initial=pos(p.position||0);g.position.set(initial[0],.25,initial[1]);g.userData.position=p.position||0;city.add(g);const model=makeToken(index%5,p.color||COLORS[index%8],g);tokenGroups.set(p.id,{group:g,model,from:p.position||0,to:p.position||0,start:performance.now(),duration:0});});
+  playersRef.current.forEach((p,index)=>{const g=new THREE.Group();const initial=pos(p.position||0);g.position.set(initial[0],.25,initial[1]);g.userData.position=p.position||0;city.add(g);const model=makeToken(index%8,p.color||COLORS[index%8],g);tokenGroups.set(p.id,{group:g,model,from:p.position||0,to:p.position||0,start:performance.now(),duration:0});});
   // Label plates are 3D geometry, no emoji or raster token sprites.
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();const pickables=[];
   tiles.forEach((t,i)=>{t.userData.spaceIndex=i;pickables.push(t.children[0]);});
