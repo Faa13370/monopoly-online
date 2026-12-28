@@ -423,3 +423,21 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
  .city-board-wrap{height:clamp(360px,112vw,520px);margin:14px auto 20px;border-width:3px}
  .city-hud{top:6px;left:6px;right:6px}.city-hud small{max-width:180px;line-height:1.25}
 }
+
+
+/* Compact player turn tabs above the board */
+.turn-strip{width:100%;max-width:980px;margin:12px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
+.turn-tab{min-width:0;display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:7px;padding:8px 9px;background:#fffaf0;border:1px solid #d5c6a4;border-radius:4px;color:#29483a;box-shadow:0 2px 0 #b8a77f}
+.turn-tab-piece{grid-row:1/3;display:grid;place-items:center;width:29px;height:32px;border-radius:5px;background:var(--piece-color,#777);font-size:20px;box-shadow:inset 0 1px 2px #fff8,0 2px 3px #17251f33}
+.turn-tab b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.turn-tab small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:#887653;margin-top:3px}
+.turn-tab-active{background:#e8f2df;border:2px solid #36815b;box-shadow:0 0 0 2px #36815b33,0 3px 0 #8ba47c;transform:translateY(-2px)}
+.turn-tab-active small{font-weight:900;color:#276342}
+.turn-tab-out{opacity:.45}
+.piece-picker{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:7px 0 14px}
+.piece-choice{min-width:0;aspect-ratio:1;border:1px solid #d4c5a5;background:#fffaf0;border-radius:7px;font-size:clamp(20px,5vw,27px);cursor:pointer}
+.piece-choice.selected-piece{border:2px solid #36815b;background:#e8f2df;box-shadow:0 0 0 2px #36815b33}
+.lobby-piece-picker{display:flex;flex-wrap:wrap;gap:3px;margin-left:auto}
+.lobby-piece-picker button{width:27px;height:27px;padding:0;border:1px solid #d4c5a5;background:#fffaf0;border-radius:5px;font-size:16px}
+.lobby-piece-picker button.selected-piece{border:2px solid #36815b;background:#e8f2df}
+@media(max-width:620px){.turn-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:9px auto 0}.turn-tab{padding:6px 7px}.turn-tab b{font-size:10px}.turn-tab small{font-size:8px}.piece-picker{gap:4px}.lobby-piece-picker{width:100%;margin:4px 0 0 34px}}
