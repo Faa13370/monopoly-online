@@ -24,6 +24,23 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const[offerCash,setOfferCash]=useState('0');
  const[requestCash,setRequestCash]=useState('0');
  const[tradeBusy,setTradeBusy]=useState(false);
+ const[botBusy,setBotBusy]=useState(false);
+ const isHost=players.find(p=>!p.is_bot)?.user_id===myUserId;
+ const currentPlayer=players.find(p=>p.id===game.current_player_id);
+ useEffect(()=>{
+  if(!isHost||!currentPlayer?.is_bot||botBusy||game.board_state?.phase==='finished')return;
+  const timer=setTimeout(async()=>{
+   setBotBusy(true);
+   try{
+    const{data,error}=await db.rpc('run_mono_bot_turn',{p_room_id:roomInfo.id});
+    if(error)throw error;
+    setMsg(data?.purchase?'Бот '+data.bot+' купил участок.':'Ход бота '+data.bot+' завершён.');
+   }catch(error){setMsg('Ошибка хода бота: '+(error.message||'неизвестная ошибка'));}
+   finally{setBotBusy(false);}
+  },1100);
+  return()=>clearTimeout(timer);
+ },[isHost,currentPlayer?.id,currentPlayer?.is_bot,game.board_state?.phase,game.board_state?.last_roll,botBusy,roomInfo.id,db]);
+
  useEffect(()=>{
   let live=true;
   const load=async()=>{const{data}=await db.from('mono_properties').select('board_index,owner_player_id,houses,has_hotel,is_mortgaged').eq('room_id',roomInfo.id);if(live)setProperties(data||[])};
