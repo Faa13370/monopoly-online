@@ -15,7 +15,15 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const[msg,setMsg]=useState('');
  const[properties,setProperties]=useState([]);
  const[rolling,setRolling]=useState(false);
- const[selectedSpace,setSelectedSpace]=useState(null);\n const[trades,setTrades]=useState([]);\n const[tradeOpen,setTradeOpen]=useState(false);\n const[tradeTarget,setTradeTarget]=useState('');\n const[offerProperty,setOfferProperty]=useState('');\n const[requestProperty,setRequestProperty]=useState('');\n const[offerCash,setOfferCash]=useState('0');\n const[requestCash,setRequestCash]=useState('0');\n const[tradeBusy,setTradeBusy]=useState(false);
+ const[selectedSpace,setSelectedSpace]=useState(null);
+ const[trades,setTrades]=useState([]);
+ const[tradeOpen,setTradeOpen]=useState(false);
+ const[tradeTarget,setTradeTarget]=useState('');
+ const[offerProperty,setOfferProperty]=useState('');
+ const[requestProperty,setRequestProperty]=useState('');
+ const[offerCash,setOfferCash]=useState('0');
+ const[requestCash,setRequestCash]=useState('0');
+ const[tradeBusy,setTradeBusy]=useState(false);
  useEffect(()=>{
   let live=true;
   const load=async()=>{const{data}=await db.from('mono_properties').select('board_index,owner_player_id,houses,has_hotel,is_mortgaged').eq('room_id',roomInfo.id);if(live)setProperties(data||[])};
