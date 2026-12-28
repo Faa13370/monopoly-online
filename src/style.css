@@ -167,3 +167,32 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .landing-content>small{font-size:10px;line-height:1.45;color:#756c58}
 .landing-content>.rent-note{font-weight:900;color:#c93432}
 @media(max-width:620px){.landing-content{padding:10px 8px}.landing-content>b{font-size:15px}.landing-content>small{font-size:9px}}
+
+/* Mobile-first board: keep all 40 spaces visible on a phone */
+@media(max-width:620px){
+  .board-shell{overflow:visible;padding:4px 0 10px;width:100%}
+  .classic-board{
+    width:100%;
+    min-width:0;
+    aspect-ratio:1/1;
+    grid-template-columns:repeat(11,minmax(0,1fr));
+    grid-template-rows:repeat(11,minmax(0,1fr));
+    gap:1px;
+    padding:2px;
+    border-width:2px;
+    box-shadow:3px 4px 0 #c9b88f;
+  }
+  .classic-cell{padding:2px 0;gap:2px}
+  .classic-cell:before{height:5px}
+  .classic-cell small{font-size:6px;margin-top:5px}
+  .classic-cell b{font-size:clamp(5px,1.55vw,7px);line-height:1.05}
+  .classic-cell .tokens{min-height:12px;gap:1px}
+  .classic-cell .tokens i{width:11px;height:11px;font-size:6px}
+  .board-corner small{font-size:7px;margin-top:0}
+  .board-corner b{font-size:clamp(6px,1.8vw,8px)}
+  .board-center{padding:5px;gap:6px}
+  .center-brand{font-size:clamp(12px,4vw,20px);padding:4px 6px;letter-spacing:0;border-width:2px}
+  .board-center> b{font-size:6px;letter-spacing:.7px}
+  .center-players{gap:3px;margin-top:3px}
+  .center-players span{font-size:6px;padding:2px 3px}
+}
