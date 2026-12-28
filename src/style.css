@@ -156,3 +156,14 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .center-players span{font-size:10px;font-weight:800;color:#29483a;background:#fffaf0;border:1px solid #d8c9a8;padding:5px 8px}
 .center-players span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--token);margin-right:5px}
 @media(max-width:620px){.game-screen{padding:22px 6px}.board-shell{padding-left:0;padding-right:0}.classic-board{min-width:650px;grid-template-rows:repeat(11,minmax(58px,1fr));gap:2px;border-width:3px;padding:3px}.classic-cell{padding:3px 1px}.classic-cell small{font-size:7px}.classic-cell b{font-size:7px}.classic-cell .tokens i{width:14px;height:14px;font-size:7px}.board-center{gap:8px;padding:10px}.center-brand{font-size:25px;padding:6px 10px}.center-players span{font-size:8px;padding:4px 5px}}
+
+
+/* Property details shown after landing */
+.landing-card{display:flex;gap:12px;align-items:stretch;margin:16px 0 10px;background:#f4ecd9;border:1px solid #d8c9a8;box-shadow:2px 3px 0 #c9b88f;color:#29483a;text-align:left;min-width:0}
+.landing-color{width:12px;flex:none;border-right:1px solid #c9b88f}
+.landing-content{display:flex;flex-direction:column;gap:5px;padding:12px 10px;min-width:0}
+.landing-content>span{font-size:8px;letter-spacing:1.5px;text-transform:uppercase;font-weight:900;color:#987b4d}
+.landing-content>b{font:700 17px Georgia,serif;color:#173d32;overflow-wrap:anywhere}
+.landing-content>small{font-size:10px;line-height:1.45;color:#756c58}
+.landing-content>.rent-note{font-weight:900;color:#c93432}
+@media(max-width:620px){.landing-content{padding:10px 8px}.landing-content>b{font-size:15px}.landing-content>small{font-size:9px}}
