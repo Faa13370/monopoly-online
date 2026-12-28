@@ -268,3 +268,41 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .game-finished small{font-size:11px;color:#81765f}
 .game-player em{font-style:normal;font-size:7px;font-weight:900;letter-spacing:.6px;background:#f2e5ca;color:#98743b;padding:3px 5px}
 .game-player em+em{margin-left:2px}
+
+
+/* Raised 3D board and distinct Monopoly-style player pieces */
+.classic-board{
+  background:linear-gradient(145deg,#2c7058,#123629)!important;
+  border:7px solid #123629!important;
+  box-shadow:0 10px 0 #0c251d,0 16px 24px #17251f55!important;
+  border-radius:5px;
+}
+.classic-cell{
+  background:linear-gradient(145deg,#fffdf5 0%,#f0e5cc 100%)!important;
+  border:1px solid #b9a982!important;
+  box-shadow:inset 1px 1px 0 #fff,2px 3px 0 #b5a47f,0 4px 7px #17251f22;
+  transform:translateZ(0);
+}
+.classic-cell:active{transform:translateY(2px);box-shadow:inset 1px 1px 0 #fff,0 1px 0 #b5a47f}
+.classic-cell:before{box-shadow:0 2px 2px #17251f30}
+.game-piece,.player-piece{
+  display:inline-grid!important;place-items:center;
+  width:clamp(16px,2.1vw,25px)!important;height:clamp(18px,2.5vw,29px)!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;
+  color:var(--piece-color,#173d32)!important;
+  font-size:clamp(13px,1.8vw,22px)!important;
+  line-height:1!important;text-shadow:0 2px 2px #17251f55;
+  filter:drop-shadow(0 3px 1px #17251f66);
+  animation:pieceBounce .35s ease-out both;
+}
+.player-piece{width:30px!important;height:34px!important;font-size:25px!important;flex:none}
+@keyframes pieceBounce{from{transform:translateY(5px) scale(.8);opacity:.5}to{transform:translateY(0) scale(1);opacity:1}}
+.center-players span{display:inline-flex!important;align-items:center;gap:4px}
+.center-players span i{font-style:normal;font-size:15px;filter:drop-shadow(0 2px 1px #17251f55)}
+@media(max-width:620px){
+ .classic-board{border-width:3px!important;box-shadow:0 5px 0 #0c251d,0 9px 14px #17251f44!important}
+ .classic-cell{box-shadow:inset 1px 1px 0 #fff,1px 2px 0 #b5a47f}
+ .game-piece{width:13px!important;height:15px!important;font-size:12px!important}
+ .player-piece{width:27px!important;height:30px!important;font-size:23px!important}
+}
