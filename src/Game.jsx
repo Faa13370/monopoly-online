@@ -37,7 +37,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
   try{
    const{data,error}=await db.rpc(fn,{p_room_id:roomInfo.id});
    if(error)throw error;
-   if(fn==='roll_mono_dice')setMsg(data.rent_paid?'Ты заплатил аренду: '+data.rent_paid+' ₽.':(data.salary?'Ты прошёл старт и получил 200 ₽.':'Кубики брошены.'));
+   if(fn==='roll_mono_dice')setMsg(data.message||'Кубики брошены.');
    else if(fn==='buy_mono_property')setMsg('Недвижимость куплена за '+data.price+' ₽.');
    else setMsg('Ход передан следующему игроку.');
   }catch(error){setMsg(error.message||'Не удалось выполнить действие.')}
@@ -60,7 +60,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
      <h2>{myTurn?'Твой следующий шаг':'Ожидаем соперника'}</h2>
      <p>{myTurn?(game.board_state?.phase==='await_roll'?'Нажми кнопку и брось два кубика.':'Ты переместился. Передай ход следующему игроку.'):'Когда соперник завершит ход, управление перейдёт к тебе.'}</p>
      {roll&&<div className={'dice-pair '+(rolling?'dice-rolling':'')}><b>{roll.dice[0]}</b><b>{roll.dice[1]}</b><small>Последний бросок</small></div>}
-     {roll&&landed!==undefined&&<div className="landing-card"><div className="landing-color" style={{background:colors[landed]||'#d9bd85'}}/><div className="landing-content"><span>{types[landed]||'Улица'}</span><b>{spaces[landed]}</b>{price?(<small>Стоимость: {price} ₽ · {owner?('Владелец: '+owner.nickname):'Свободна для покупки'}</small>):<small>{landed===0?'При прохождении старта начисляется 200 ₽.':landed===4?'Налог: оплата пока не реализована.':landed===38?'Сверхналог: оплата пока не реализована.':'Специальная клетка'}</small>}{owner&&owner.id!==mine?.id&&<small className="rent-note">Аренда по текущим правилам: {rent} ₽</small>}</div></div>}
+     {roll&&landed!==undefined&&<div className="landing-card"><div className="landing-color" style={{background:colors[landed]||'#d9bd85'}}/><div className="landing-content"><span>{types[landed]||'Улица'}</span><b>{spaces[landed]}</b>{price?(<small>Стоимость: {price} ₽ · {owner?('Владелец: '+owner.nickname):'Свободна для покупки'}</small>):<small>{roll?.message|| (landed===0?'При прохождении старта начисляется 200 ₽.':'Специальная клетка')}</small>}{owner&&owner.id!==mine?.id&&<small className="rent-note">Аренда по текущим правилам: {rent} ₽</small>}</div></div>}
      {myTurn&&game.board_state?.phase==='await_roll'&&<button className="primary" disabled={busy} onClick={()=>action('roll_mono_dice')}><Dice5 size={18}/> {busy?'БРОСАЕМ…':'БРОСИТЬ КУБИКИ'}</button>}
      {myTurn&&game.board_state?.phase==='await_action'&&buyable.includes(landed)&&!own?.owner_player_id&&!roll?.bought&&<button className="primary buy-button" disabled={busy} onClick={()=>action('buy_mono_property')}>КУПИТЬ ЗА {price} ₽</button>}
      {myTurn&&game.board_state?.phase==='await_action'&&<button className="primary" disabled={busy} onClick={()=>action('end_mono_turn')}>{busy?'ПОДОЖДИ…':'ЗАВЕРШИТЬ ХОД'} <ArrowRight size={18}/></button>}
