@@ -61,11 +61,18 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
    if(groupColors[i])box(.76,.07,.13,groupColors[i],0,.27,-.32,tile);
    if([5,15,25,35].includes(i)){box(.45,.25,.38,'#e9e3d4',0,.37,0,tile);box(.3,.08,.42,'#a34c3d',0,.53,0,tile);for(let k=-1;k<=1;k++)box(.025,.22,.36,'#777b78',k*.12,.39,.02,tile);}
    else if([0,10,20,30].includes(i)){building(tile,0,.02,'#c9a66c',i);if(i===10||i===30){box(.7,.12,.7,'#8c9a88',0,.3,0,tile);for(let k=-1;k<=1;k++)box(.05,.4,.05,'#555e58',k*.25,.52,.3,tile);}}
-   else if(![2,4,7,17,22,33,36,38].includes(i)){building(tile,0,.02,groupColors[i]||'#b8b8a8',i);}
+   else if(![2,4,7,17,22,33,36,38].includes(i)){
+    // Put the property's building beside its tile, toward the city interior.
+    const inward=i<10?[0,-1]:i<20?[1,0]:i<30?[0,1]:[-1,0];
+    const lot=new THREE.Group();lot.position.set(inward[0]*1.05,0,inward[1]*1.05);tile.add(lot);
+    box(.78,.08,.78,'#8eaa83',0,.08,0,lot);
+    building(lot,0,.1,groupColors[i]||'#b8b8a8',i);
+   }
    if([2,7,17,22,33,36].includes(i)){cylinder(.22,.22,.05,'#d7b85f',0,.34,0,tile,20);const q=box(.05,.3,.05,'#fff0b0',0,.52,0,tile);q.rotation.z=.4;}
    const ownerMark=cylinder(.17,.17,.045,'#ffffff',.25,.34,.25,tile,18);ownerMark.visible=false;
-   const houseMarks=[];for(let n=0;n<4;n++){const h=box(.12,.13,.12,'#3f9b55',-.25+(n%2)*.17,.31,.22+Math.floor(n/2)*.14,tile);h.visible=false;houseMarks.push(h);}
-   const hotelMark=box(.28,.26,.2,'#d64a3d',-.22,.38,.22,tile);hotelMark.visible=false;propertyVisuals.set(i,{ownerMark,houseMarks,hotelMark});
+   const inward=i<10?[0,-1]:i<20?[1,0]:i<30?[0,1]:[-1,0];const houseLot=new THREE.Group();houseLot.position.set(inward[0]*1.05,0,inward[1]*1.05);tile.add(houseLot);
+   const houseMarks=[];for(let n=0;n<4;n++){const h=box(.2,.2,.2,'#3f9b55',-.32+(n%2)*.64,.24, -.32+Math.floor(n/2)*.64,houseLot);h.visible=false;houseMarks.push(h);}
+   const hotelMark=box(.48,.42,.4,'#d64a3d',0,.35,0,houseLot);hotelMark.visible=false;propertyVisuals.set(i,{ownerMark,houseMarks,hotelMark});
   }
   // Tokens have distinct silhouettes and interpolate tile-by-tile.
   playersRef.current.forEach((p,index)=>{const g=new THREE.Group();const initial=pos(p.position||0);g.position.set(initial[0],.25,initial[1]);g.userData.position=p.position||0;city.add(g);const model=makeToken(index%8,p.color||COLORS[index%8],g);tokenGroups.set(p.id,{group:g,model,from:p.position||0,to:p.position||0,start:performance.now(),duration:0});});
