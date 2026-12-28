@@ -99,3 +99,37 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 @media(max-width:620px){.game-screen{padding:26px 10px}.board-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px;border-width:3px}.board-cell{min-height:68px;padding:4px 2px}.board-cell b{font-size:8px}.game-lower{grid-template-columns:1fr}.game-heading .lead{font-size:12px}.game-players,.turn-card{width:100%}}
 
 .owned-mark{font-size:7px;font-weight:900;letter-spacing:.5px;color:#c93432;background:#f2dfd2;padding:2px 4px;margin-top:2px}.buy-button{background:#36815b!important;margin-bottom:8px}
+
+/* Classic perimeter board layout */
+.game-screen{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:34px 18px 48px}
+.game-heading{text-align:center;margin-bottom:22px}
+.game-heading h1{font-family:Georgia,serif;color:#173d32;font-size:clamp(38px,6vw,58px);margin:10px 0}
+.game-heading h1 span{color:#c93432}
+.classic-board{display:grid!important;grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:repeat(11,minmax(58px,1fr));gap:3px;padding:8px;background:#1d493b;border:3px solid #173d32;box-shadow:6px 7px 0 #c9b88f;aspect-ratio:1/1;width:min(100%,900px);margin:0 auto}
+.board-center{grid-column:2/11;grid-row:2/11;background:#f8f0df;border:2px solid #c9b88f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;color:#1d493b;min-width:0}
+.center-brand{font-family:Georgia,serif;font-weight:900;font-size:clamp(22px,5vw,58px);letter-spacing:3px;color:#c93432;transform:rotate(-8deg);border:4px solid #c93432;padding:7px 16px}
+.center-rule{width:55%;height:2px;background:#c9b88f}
+.center-subtitle,.center-players{font-size:clamp(7px,1.3vw,12px);letter-spacing:2px;font-weight:900;color:#806b48}
+.center-dice{font-size:clamp(20px,4vw,40px);color:#1d493b}
+.board-space{position:relative!important;inset:auto!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;min-width:0;min-height:0;padding:4px 2px;background:#fff9e9;border:1px solid #c9b88f;color:#173d32;overflow:hidden}
+.board-space small{font-size:clamp(7px,.9vw,10px);color:#8b7959;align-self:flex-start;line-height:1}
+.board-space>b{font-size:clamp(6px,1.05vw,12px);line-height:1.15;margin:auto 0;overflow-wrap:anywhere}
+.board-space .owned-mark{font-size:clamp(5px,.7vw,8px);padding:2px 3px;background:#dce9d5;color:#2d6846}
+.board-space .tokens{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:100%;margin-top:auto}
+.board-space .tokens i{width:clamp(12px,1.7vw,19px);height:clamp(12px,1.7vw,19px);font-size:8px;border:1px solid #173d32}
+.board-space.start-cell{background:#dce9d5;border:2px solid #36815b}
+.board-space.jail-cell{background:#f0d7b8}
+.board-space.parking-cell{background:#e8e2d2}
+.board-space.go-jail-cell{background:#f0d1c9}
+.game-lower{max-width:900px;margin:22px auto 0}
+@media(max-width:600px){
+ .game-screen{padding:22px 8px 36px}
+ .classic-board{gap:2px;padding:4px;grid-template-rows:repeat(11,minmax(34px,1fr));border-width:2px}
+ .board-space{padding:2px 1px}
+ .board-space>b{font-size:clamp(5px,1.55vw,8px)}
+ .board-space small{font-size:6px}
+ .board-space .tokens i{width:12px;height:12px;font-size:7px}
+ .center-brand{font-size:clamp(14px,4.4vw,28px);padding:5px 8px;letter-spacing:1px;border-width:2px}
+ .center-subtitle,.center-players{font-size:6px;letter-spacing:1px}
+ .center-dice{font-size:20px}
+}
