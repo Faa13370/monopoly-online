@@ -32,7 +32,7 @@ function makeToken(type,color,group){
  g.position.y=.1;return g;
 }
 export default function CityBoard({players,properties,selectedSpace,onSelectSpace,activePlayerId}){
- const host=useRef(null);const playersRef=useRef(players);const propertiesRef=useRef(properties);const selectRef=useRef(onSelectSpace);playersRef.current=players;propertiesRef.current=properties;selectRef.current=onSelectSpace;
+ const host=useRef(null);const playersRef=useRef(players);const propertiesRef=useRef(properties);const selectRef=useRef(onSelectSpace);const selectedRef=useRef(selectedSpace);const activeRef=useRef(activePlayerId);playersRef.current=players;propertiesRef.current=properties;selectRef.current=onSelectSpace;selectedRef.current=selectedSpace;activeRef.current=activePlayerId;
  useEffect(()=>{
   const root=host.current;if(!root)return;
   const scene=new THREE.Scene();scene.background=new THREE.Color('#d8e4dc');scene.fog=new THREE.Fog('#d8e4dc',18,34);
@@ -49,7 +49,7 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
   // Inner city blocks, low-poly but fully 3D.
   for(let z=-3;z<=3;z+=2)for(let x=-3;x<=3;x+=2){if(Math.abs(x)<1&&Math.abs(z)<1)continue;const park=(x+z)%4===0;if(park){box(1.45,.08,1.45,'#78a76d',x,.08,z,city);for(let k=0;k<3;k++){cylinder(.045,.07,.35,'#76553a',x+(k-1)*.3,.28,z,city);const crown=new THREE.Mesh(new THREE.SphereGeometry(.23,8,6),mat('#397d4e'));crown.position.set(x+(k-1)*.3,.55,z);city.add(crown);}}else building(city,x,z,['#c9b99b','#aebdc1','#d1b28e','#a7b8aa'][(x*x+z*z)%4],Math.abs(x*7+z*11));}
   // Board spaces, property lots, stations and landmark buildings.
-  const tiles=[],tokenGroups=new Map();
+  const tiles=[],tokenGroups=new Map(),selection=new THREE.Mesh(new THREE.RingGeometry(.42,.49,40),new THREE.MeshBasicMaterial({color:'#f5c34c',side:THREE.DoubleSide,transparent:true,opacity:.95}));selection.rotation.x=-Math.PI/2;selection.position.y=.31;selection.visible=false;city.add(selection);
   for(let i=0;i<40;i++){const [x,z]=pos(i),isCorner=[0,10,20,30].includes(i);const tile=new THREE.Group();tile.position.set(x,0,z);city.add(tile);tiles.push(tile);
    box(.91,.14,.91,'#eee5cf',0,.12,0,tile);box(.91,.025,.91,'#a99a78',0,.2,0,tile);
    if(groupColors[i])box(.76,.07,.13,groupColors[i],0,.27,-.32,tile);
@@ -68,10 +68,12 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
   tiles.forEach((t,i)=>{t.userData.spaceIndex=i;pickables.push(t.children[0]);});
   function click(e){const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(pickables,false);if(hits.length){const idx=pickables.indexOf(hits[0].object);if(idx>=0)selectRef.current?.(idx);}}
   renderer.domElement.addEventListener('click',click);
-  let frame=0;let previous={};let alive=true;
+  let frame=0;let alive=true;let lastFollowKey='';let following=false;const followTarget=new THREE.Vector3();const cameraOffset=new THREE.Vector3(7,8,8);
   function animate(now){if(!alive)return;frame=requestAnimationFrame(animate);controls.update();
+   const selected=selectedRef.current;if(selected!==null&&selected!==undefined){const sp=pos(selected);selection.position.set(sp[0],.32,sp[1]);selection.visible=true;}else selection.visible=false;
    tokenGroups.forEach((t,id)=>{const p=playersRef.current.find(x=>x.id===id);if(!p)return;const target=Math.max(0,Math.min(39,p.position||0));if(t.to!==target){t.from=t.group.userData.position??t.to;t.to=target;t.start=now;t.duration=650*Math.max(1,(target-t.from+40)%40);t.group.userData.position=t.from;}
     let progress=t.duration?Math.min(1,(now-t.start)/t.duration):1;const steps=(t.to-t.from+40)%40;const stepProgress=progress*steps;const whole=Math.floor(stepProgress),part=stepProgress-whole;const a=(t.from+whole)%40,b=(a+1)%40;const pa=pos(a),pb=pos(b);const x=pa[0]+(pb[0]-pa[0])*part,z=pa[1]+(pb[1]-pa[1])*part;t.group.position.set(x,.25+Math.sin(part*Math.PI)*.16,z);t.model.rotation.y=Math.sin(now*.003)*.08;if(progress>=1){t.duration=0;t.group.userData.position=t.to;}});
+   const active=tokenGroups.get(activeRef.current);const activePos=active?.group.position;if(active&&active.duration>0){following=true;followTarget.set(activePos.x,0,activePos.z);controls.target.lerp(followTarget,.055);const desired=followTarget.clone().add(cameraOffset);camera.position.lerp(desired,.045);}else if(following){following=false;controls.target.lerp(new THREE.Vector3(0,0,0),.035);camera.position.lerp(new THREE.Vector3(11,13,14),.035);}
    renderer.render(scene,camera);
   }animate(performance.now());
   const resize=()=>{const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};const ro=new ResizeObserver(resize);ro.observe(root);
