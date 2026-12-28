@@ -258,3 +258,6 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .trade-cash-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .trade-modal .primary{margin-top:18px}
 @media(max-width:620px){.trade-toolbar{padding:0 2px}.trade-modal{padding:15px}.trade-modal-head h2{font-size:21px}.trade-item{align-items:flex-start}.trade-cash-fields{gap:7px}}
+.mortgage-mark{font-size:6px;font-weight:900;letter-spacing:.5px;color:#a34b38;background:#f1d8cb;padding:2px 3px;line-height:1}
+.holding-row{flex-wrap:wrap}
+.holding-row button{max-width:100%}
