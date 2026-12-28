@@ -46,6 +46,12 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
   // Streets and sidewalks around the square.
   const road=mat('#48504f'),walk=mat('#d9d0b8');
   for(let i=0;i<4;i++){const strip=new THREE.Mesh(new THREE.BoxGeometry(10.8,.035,.56),road);strip.position.set(0,.02,i%2?5.35:-5.35);city.add(strip);const strip2=new THREE.Mesh(new THREE.BoxGeometry(.56,.035,10.8),road);strip2.position.set(i<2?5.35:-5.35,.02,0);city.add(strip2);}
+  // Downtown streets with raised sidewalks, lane markings and street lamps.
+  box(10.3,.055,.62,'#444c4b',0,.055,0,city);box(.62,.055,10.3,'#444c4b',0,.057,0,city);
+  box(10.3,.035,.16,'#c7c1ad',0,.09,.39,city);box(10.3,.035,.16,'#c7c1ad',0,.09,-.39,city);
+  box(.16,.035,10.3,'#c7c1ad',.39,.09,0,city);box(.16,.035,10.3,'#c7c1ad',-.39,.09,0,city);
+  for(let n=-4;n<=4;n++){box(.36,.012,.035,'#e6d9a8',n*1.05,.092,0,city);box(.035,.012,.36,'#e6d9a8',0,.094,n*1.05,city);}
+  for(const [lx,lz] of [[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]]){cylinder(.035,.045,.58,'#414a48',lx,.4,lz,city,8);box(.23,.07,.13,'#e8d9a5',lx,.72,lz,city);}
   // Inner city blocks, low-poly but fully 3D.
   for(let z=-3;z<=3;z+=2)for(let x=-3;x<=3;x+=2){if(Math.abs(x)<1&&Math.abs(z)<1)continue;const park=(x+z)%4===0;if(park){box(1.45,.08,1.45,'#78a76d',x,.08,z,city);for(let k=0;k<3;k++){cylinder(.045,.07,.35,'#76553a',x+(k-1)*.3,.28,z,city);const crown=new THREE.Mesh(new THREE.SphereGeometry(.23,8,6),mat('#397d4e'));crown.position.set(x+(k-1)*.3,.55,z);city.add(crown);}}else building(city,x,z,['#c9b99b','#aebdc1','#d1b28e','#a7b8aa'][(x*x+z*z)%4],Math.abs(x*7+z*11));}
   // Board spaces, property lots, stations and landmark buildings.
