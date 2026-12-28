@@ -49,7 +49,7 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
   // Inner city blocks, low-poly but fully 3D.
   for(let z=-3;z<=3;z+=2)for(let x=-3;x<=3;x+=2){if(Math.abs(x)<1&&Math.abs(z)<1)continue;const park=(x+z)%4===0;if(park){box(1.45,.08,1.45,'#78a76d',x,.08,z,city);for(let k=0;k<3;k++){cylinder(.045,.07,.35,'#76553a',x+(k-1)*.3,.28,z,city);const crown=new THREE.Mesh(new THREE.SphereGeometry(.23,8,6),mat('#397d4e'));crown.position.set(x+(k-1)*.3,.55,z);city.add(crown);}}else building(city,x,z,['#c9b99b','#aebdc1','#d1b28e','#a7b8aa'][(x*x+z*z)%4],Math.abs(x*7+z*11));}
   // Board spaces, property lots, stations and landmark buildings.
-  const tiles=[],tokenGroups=new Map(),selection=new THREE.Mesh(new THREE.RingGeometry(.42,.49,40),new THREE.MeshBasicMaterial({color:'#f5c34c',side:THREE.DoubleSide,transparent:true,opacity:.95}));selection.rotation.x=-Math.PI/2;selection.position.y=.31;selection.visible=false;city.add(selection);
+  const tiles=[],tokenGroups=new Map(),propertyVisuals=new Map(),selection=new THREE.Mesh(new THREE.RingGeometry(.42,.49,40),new THREE.MeshBasicMaterial({color:'#f5c34c',side:THREE.DoubleSide,transparent:true,opacity:.95}));selection.rotation.x=-Math.PI/2;selection.position.y=.31;selection.visible=false;city.add(selection);
   for(let i=0;i<40;i++){const [x,z]=pos(i),isCorner=[0,10,20,30].includes(i);const tile=new THREE.Group();tile.position.set(x,0,z);city.add(tile);tiles.push(tile);
    box(.91,.14,.91,'#eee5cf',0,.12,0,tile);box(.91,.025,.91,'#a99a78',0,.2,0,tile);
    if(groupColors[i])box(.76,.07,.13,groupColors[i],0,.27,-.32,tile);
@@ -57,9 +57,9 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
    else if([0,10,20,30].includes(i)){building(tile,0,.02,'#c9a66c',i);if(i===10||i===30){box(.7,.12,.7,'#8c9a88',0,.3,0,tile);for(let k=-1;k<=1;k++)box(.05,.4,.05,'#555e58',k*.25,.52,.3,tile);}}
    else if(![2,4,7,17,22,33,36,38].includes(i)){building(tile,0,.02,groupColors[i]||'#b8b8a8',i);}
    if([2,7,17,22,33,36].includes(i)){cylinder(.22,.22,.05,'#d7b85f',0,.34,0,tile,20);const q=box(.05,.3,.05,'#fff0b0',0,.52,0,tile);q.rotation.z=.4;}
-   const prop=propertiesRef.current.find(p=>p.board_index===i);if(prop?.owner_player_id){const owner=players.find(p=>p.id===prop.owner_player_id);cylinder(.16,.16,.025,owner?.color||'#ffffff',.25,.32,.25,tile,16);}
-   if(prop?.houses){for(let n=0;n<prop.houses;n++){box(.12,.13,.12,'#3f9b55',-.25+(n%2)*.17,.31, .22+Math.floor(n/2)*.14,tile);}}
-   if(prop?.has_hotel){box(.28,.26,.2,'#d64a3d',-.22,.38,.22,tile);}
+   const ownerMark=cylinder(.17,.17,.045,'#ffffff',.25,.34,.25,tile,18);ownerMark.visible=false;
+   const houseMarks=[];for(let n=0;n<4;n++){const h=box(.12,.13,.12,'#3f9b55',-.25+(n%2)*.17,.31,.22+Math.floor(n/2)*.14,tile);h.visible=false;houseMarks.push(h);}
+   const hotelMark=box(.28,.26,.2,'#d64a3d',-.22,.38,.22,tile);hotelMark.visible=false;propertyVisuals.set(i,{ownerMark,houseMarks,hotelMark});
   }
   // Tokens have distinct silhouettes and interpolate tile-by-tile.
   playersRef.current.forEach((p,index)=>{const g=new THREE.Group();const initial=pos(p.position||0);g.position.set(initial[0],.25,initial[1]);g.userData.position=p.position||0;city.add(g);const model=makeToken(index%8,p.color||COLORS[index%8],g);tokenGroups.set(p.id,{group:g,model,from:p.position||0,to:p.position||0,start:performance.now(),duration:0});});
@@ -70,6 +70,7 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
   renderer.domElement.addEventListener('click',click);
   let frame=0;let alive=true;let following=false;let returning=false;const followTarget=new THREE.Vector3();const cameraOffset=new THREE.Vector3(7,8,8);
   function animate(now){if(!alive)return;frame=requestAnimationFrame(animate);controls.update();
+   propertyVisuals.forEach((v,index)=>{const prop=propertiesRef.current.find(p=>p.board_index===index);const owner=prop?.owner_player_id?playersRef.current.find(p=>p.id===prop.owner_player_id):null;v.ownerMark.visible=!!owner;if(owner)v.ownerMark.material.color.set(owner.color||'#ffffff');v.houseMarks.forEach((h,n)=>h.visible=!!prop&&!prop.has_hotel&&n<(prop.houses||0));v.hotelMark.visible=!!prop?.has_hotel;});
    const selected=selectedRef.current;if(selected!==null&&selected!==undefined){const sp=pos(selected);selection.position.set(sp[0],.32,sp[1]);selection.visible=true;}else selection.visible=false;
    tokenGroups.forEach((t,id)=>{const p=playersRef.current.find(x=>x.id===id);if(!p)return;const target=Math.max(0,Math.min(39,p.position||0));if(t.to!==target){t.from=t.group.userData.position??t.to;t.to=target;t.start=now;t.duration=650*Math.max(1,(target-t.from+40)%40);t.group.userData.position=t.from;}
     let progress=t.duration?Math.min(1,(now-t.start)/t.duration):1;const steps=(t.to-t.from+40)%40;const stepProgress=progress*steps;const whole=Math.floor(stepProgress),part=stepProgress-whole;const a=(t.from+whole)%40,b=(a+1)%40;const pa=pos(a),pb=pos(b);const x=pa[0]+(pb[0]-pa[0])*part,z=pa[1]+(pb[1]-pa[1])*part;t.group.position.set(x,.25+Math.sin(part*Math.PI)*.16,z);t.model.rotation.y=Math.sin(now*.003)*.08;if(progress>=1){t.duration=0;t.group.userData.position=t.to;}});
