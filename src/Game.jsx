@@ -28,7 +28,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const owner=own?.owner_player_id?players.find(p=>p.id===own.owner_player_id):null;
  const price=prices[landed];
  const buyable=Object.keys(prices).map(Number);
- const rent=price?(landed===5||landed===15||landed===25||landed===35?50:(landed===12||landed===28?(roll?.dice?.reduce((a,b)=>a+b,0)||0)*4:Math.max(2,Math.round(price*.1))):0;
+ const rent=price ? ((landed===5||landed===15||landed===25||landed===35) ? 50 : ((landed===12||landed===28) ? (roll?.dice?.reduce((a,b)=>a+b,0)||0)*4 : Math.max(2,Math.round(price*.1)))) : 0;
  async function action(fn){
   setBusy(true);setMsg('');
   try{
