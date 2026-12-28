@@ -72,7 +72,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
    if(error)throw error;
    if(fn==='roll_mono_dice')setMsg(data.message||'Кубики брошены.');
    else if(fn==='buy_mono_property')setMsg('Недвижимость куплена за '+data.price+' ₽.');
-   else setMsg(data?.extra_roll?'Дубль! Бросай кубики ещё раз.':'Ход передан следующему игроку.');
+   else setMsg(data?.game_finished?'Партия завершена!':data?.extra_roll?'Дубль! Бросай кубики ещё раз.':'Ход передан следующему игроку.');
   }catch(error){setMsg(error.message||'Не удалось выполнить действие.')}
   finally{setBusy(false);setRolling(false)}
  }
