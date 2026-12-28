@@ -235,3 +235,5 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .holding-row small{font-size:9px;color:#8a8069}
 .holding-row button{border:1px solid #36815b;background:#e4efdf;color:#28583e;padding:6px 8px;font-size:9px;font-weight:900;white-space:nowrap;cursor:pointer}
 .holding-row button:disabled{opacity:.5}
+.house-mark{font-size:8px;letter-spacing:1px;color:#36815b;line-height:1}
+.hotel-mark{font-size:11px;color:#c93432;line-height:1}
