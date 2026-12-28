@@ -11,6 +11,8 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const[busy,setBusy]=useState(false);
  const[msg,setMsg]=useState('');
  const[properties,setProperties]=useState([]);
+ const[rolling,setRolling]=useState(false);
+ const[selectedSpace,setSelectedSpace]=useState(null);
  useEffect(()=>{
   let live=true;
   const load=async()=>{const{data}=await db.from('mono_properties').select('board_index,owner_player_id,houses,has_hotel,is_mortgaged').eq('room_id',roomInfo.id);if(live)setProperties(data||[])};
@@ -31,6 +33,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const rent=price ? ((landed===5||landed===15||landed===25||landed===35) ? 50 : ((landed===12||landed===28) ? (roll?.dice?.reduce((a,b)=>a+b,0)||0)*4 : Math.max(2,Math.round(price*.1)))) : 0;
  async function action(fn){
   setBusy(true);setMsg('');
+  if(fn==='roll_mono_dice'){setRolling(true);await new Promise(resolve=>setTimeout(resolve,850));}
   try{
    const{data,error}=await db.rpc(fn,{p_room_id:roomInfo.id});
    if(error)throw error;
@@ -38,7 +41,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
    else if(fn==='buy_mono_property')setMsg('Недвижимость куплена за '+data.price+' ₽.');
    else setMsg('Ход передан следующему игроку.');
   }catch(error){setMsg(error.message||'Не удалось выполнить действие.')}
-  finally{setBusy(false)}
+  finally{setBusy(false);setRolling(false)}
  }
 
  return <main>
@@ -46,16 +49,17 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
   <section className="game-screen">
    <div className="game-heading"><div className="eyebrow">ИГРА НАЧАЛАСЬ · ХОД {game.turn_number}</div><h1>Монополия<span>.</span></h1><p className="lead">Комната {roomInfo.code} · Бросай кубики и двигайся по полю.</p></div>
    <div className="board-shell"><div className="classic-board">
-    {spaces.map((s,i)=>{const pos=boardPosition(i);const playersHere=players.filter(p=>p.position===i);const property=properties.find(p=>p.board_index===i);const propertyOwner=property?.owner_player_id?players.find(p=>p.id===property.owner_player_id):null;const corner=[0,10,20,30].includes(i);return <div className={'board-cell classic-cell '+(corner?'board-corner':'')+(i===landed?' landed-cell':'')} style={{...pos,'--property-color':colors[i]||'transparent'}} key={i}><small>{i}</small><b>{s}</b>{propertyOwner&&<span className="owned-mark">{propertyOwner.nickname}</span>}<div className="tokens">{playersHere.map(p=><i key={p.id} title={p.nickname} style={{background:p.color}}>{p.nickname.slice(0,1).toUpperCase()}</i>)}</div></div>})}
+    {spaces.map((s,i)=>{const pos=boardPosition(i);const playersHere=players.filter(p=>p.position===i);const property=properties.find(p=>p.board_index===i);const propertyOwner=property?.owner_player_id?players.find(p=>p.id===property.owner_player_id):null;const corner=[0,10,20,30].includes(i);return <div role="button" tabIndex={0} onClick={()=>setSelectedSpace(i)} onKeyDown={e=>e.key==='Enter'&&setSelectedSpace(i)} className={'board-cell classic-cell '+(corner?'board-corner':'')+(i===landed?' landed-cell':'')+(selectedSpace===i?' selected-cell':'')} style={{...pos,'--property-color':colors[i]||'transparent'}} key={i}><small>{i}</small><b>{s}</b>{propertyOwner&&<span className="owned-mark">{propertyOwner.nickname}</span>}<div className="tokens">{playersHere.map(p=><i key={p.id} title={p.nickname} style={{background:p.color}}>{p.nickname.slice(0,1).toUpperCase()}</i>)}</div></div>})}
     <div className="board-center"><div className="center-brand">МОНОПОЛИЯ</div><Landmark size={34}/><b>ПОКУПАЙ · СТРОЙ · ПОБЕЖДАЙ</b><div className="center-players">{players.map(p=><span key={p.id} style={{'--token':p.color}}>{p.nickname}</span>)}</div></div>
-   </div></div>
+   </div>
+   {selectedSpace!==null&&<div className="space-inspector"><div className="inspector-strip" style={{background:colors[selectedSpace]||'#d9bd85'}}/><div className="inspector-copy"><small>КЛЕТКА {selectedSpace+1} · {types[selectedSpace]||'НЕДВИЖИМОСТЬ'}</small><b>{spaces[selectedSpace]}</b><span>{prices[selectedSpace]?('Стоимость: '+prices[selectedSpace]+' ₽ · '+(properties.find(p=>p.board_index===selectedSpace)?.owner_player_id?'Участок уже принадлежит игроку':'Можно приобрести')):'Особая клетка игрового поля'}</span></div><button type="button" onClick={()=>setSelectedSpace(null)} aria-label="Закрыть">×</button></div>}
    <div className="game-lower">
     <div className="players-card game-players"><div className="players-head"><div><b>Игроки</b><small>Баланс каждого участника</small></div><span>{players.length}/8</span></div>{players.map(p=><div className={'game-player '+(p.id===game.current_player_id?'active-player':'')} key={p.id}><i style={{background:p.color}}/><b>{p.nickname}{p.user_id===myUserId?' (ты)':''}</b><strong>{p.cash} ₽</strong>{p.id===game.current_player_id&&<em>ХОД</em>}</div>)}</div>
     <div className="turn-card">
      <div className="turn-label">{myTurn?'ТВОЙ ХОД':'ХОД ИГРОКА: '+(current?.nickname||'—')}</div>
      <h2>{myTurn?'Твой следующий шаг':'Ожидаем соперника'}</h2>
      <p>{myTurn?(game.board_state?.phase==='await_roll'?'Нажми кнопку и брось два кубика.':'Ты переместился. Передай ход следующему игроку.'):'Когда соперник завершит ход, управление перейдёт к тебе.'}</p>
-     {roll&&<div className="dice-pair"><b>{roll.dice[0]}</b><b>{roll.dice[1]}</b><small>Последний бросок</small></div>}
+     {roll&&<div className={'dice-pair '+(rolling?'dice-rolling':'')}><b>{roll.dice[0]}</b><b>{roll.dice[1]}</b><small>Последний бросок</small></div>}
      {roll&&landed!==undefined&&<div className="landing-card"><div className="landing-color" style={{background:colors[landed]||'#d9bd85'}}/><div className="landing-content"><span>{types[landed]||'Улица'}</span><b>{spaces[landed]}</b>{price?(<small>Стоимость: {price} ₽ · {owner?('Владелец: '+owner.nickname):'Свободна для покупки'}</small>):<small>{landed===0?'При прохождении старта начисляется 200 ₽.':landed===4?'Налог: оплата пока не реализована.':landed===38?'Сверхналог: оплата пока не реализована.':'Специальная клетка'}</small>}{owner&&owner.id!==mine?.id&&<small className="rent-note">Аренда по текущим правилам: {rent} ₽</small>}</div></div>}
      {myTurn&&game.board_state?.phase==='await_roll'&&<button className="primary" disabled={busy} onClick={()=>action('roll_mono_dice')}><Dice5 size={18}/> {busy?'БРОСАЕМ…':'БРОСИТЬ КУБИКИ'}</button>}
      {myTurn&&game.board_state?.phase==='await_action'&&buyable.includes(landed)&&!own?.owner_player_id&&!roll?.bought&&<button className="primary buy-button" disabled={busy} onClick={()=>action('buy_mono_property')}>КУПИТЬ ЗА {price} ₽</button>}
