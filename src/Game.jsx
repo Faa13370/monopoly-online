@@ -38,7 +38,9 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const canBuildHotel=(index)=>{const group=groups[index];if(!group||!mine||!myTurn)return false;const rows=group.map(i=>properties.find(p=>p.board_index===i));return rows.every(p=>p&&p.owner_player_id===mine.id&&p.houses===4&&!p.has_hotel)&&mine.cash>=houseCosts[index];};
  async function buildHouse(index){setBusy(true);setMsg('');try{const{data,error}=await db.rpc('build_mono_house',{p_room_id:roomInfo.id,p_board_index:index});if(error)throw error;setMsg('Дом построен за '+data.cost+' ₽.');}catch(error){setMsg(error.message||'Не удалось построить дом.')}finally{setBusy(false)}}
  async function buildHotel(index){setBusy(true);setMsg('');try{const{data,error}=await db.rpc('build_mono_hotel',{p_room_id:roomInfo.id,p_board_index:index});if(error)throw error;setMsg('Отель построен за '+data.cost+' ₽.');}catch(error){setMsg(error.message||'Не удалось построить отель.')}finally{setBusy(false)}}
- const rent=price ? ((landed===5||landed===15||landed===25||landed===35) ? 50 : ((landed===12||landed===28) ? (roll?.dice?.reduce((a,b)=>a+b,0)||0)*4 : Math.max(2,Math.round(price*.1)))) : 0;
+ const ownerRailroads=properties.filter(p=>p.owner_player_id===owner?.id&&[5,15,25,35].includes(p.board_index)).length;
+ const ownerUtilities=properties.filter(p=>p.owner_player_id===owner?.id&&[12,28].includes(p.board_index)).length;
+ const rent=price ? ((landed===5||landed===15||landed===25||landed===35) ? [0,25,50,100,200][ownerRailroads] : ((landed===12||landed===28) ? (roll?.dice?.reduce((a,b)=>a+b,0)||0)*(ownerUtilities===2?10:4) : Math.max(2,Math.round(price*.1))* (own?.has_hotel?125:own?.houses===4?80:own?.houses===3?45:own?.houses===2?15:own?.houses===1?5:1))) : 0;
  async function action(fn){
   setBusy(true);setMsg('');
   if(fn==='roll_mono_dice'){setRolling(true);await new Promise(resolve=>setTimeout(resolve,850));}
