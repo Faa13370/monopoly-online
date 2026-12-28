@@ -196,3 +196,31 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
   .center-players{gap:3px;margin-top:3px}
   .center-players span{font-size:6px;padding:2px 3px}
 }
+/* Polished game interactions and motion */
+.classic-cell{cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+.classic-cell:hover{filter:brightness(1.06);z-index:3;box-shadow:0 0 0 2px #c93432aa}
+.classic-cell:focus-visible{outline:3px solid #c93432;outline-offset:1px;z-index:4}
+.classic-cell.selected-cell{outline:3px solid #36815b;outline-offset:-3px;z-index:2;box-shadow:inset 0 0 0 2px #fff9e9}
+.landed-cell{animation:landedPulse 1.7s ease-in-out infinite}
+@keyframes landedPulse{0%,100%{box-shadow:inset 0 0 0 1px #c93432}50%{box-shadow:inset 0 0 0 4px #c9343288}}
+.tokens i{display:grid;place-items:center;border-radius:50%;border:2px solid #fff9e9;box-shadow:0 2px 4px #17251f55;animation:tokenPop .35s cubic-bezier(.2,1.5,.5,1) both}
+@keyframes tokenPop{from{transform:scale(.35) translateY(8px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.dice-pair b{transform-style:preserve-3d}
+.dice-rolling b{animation:diceTumble .85s cubic-bezier(.2,.7,.2,1) both}
+.dice-rolling b:nth-child(2){animation-delay:.07s}
+@keyframes diceTumble{0%{transform:rotate(0) scale(.8);filter:blur(1px)}35%{transform:rotate(160deg) translateY(-12px) scale(1.12)}70%{transform:rotate(320deg) translateY(3px) scale(.95)}100%{transform:rotate(360deg) scale(1);filter:none}}
+.space-inspector{max-width:900px;margin:12px auto 18px;display:flex;align-items:stretch;background:#fffaf0;border:2px solid #1d493b;box-shadow:4px 4px 0 #c9b88f;animation:inspectorIn .24s ease-out both;color:#173d32}
+@keyframes inspectorIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.inspector-strip{width:13px;flex:none}
+.inspector-copy{padding:11px 14px;display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.inspector-copy small{font-size:8px;font-weight:900;letter-spacing:1.4px;color:#92784e}
+.inspector-copy b{font:700 18px Georgia,serif}
+.inspector-copy span{font-size:11px;color:#77715f;line-height:1.4}
+.space-inspector>button{align-self:flex-start;border:0;background:transparent;color:#8b7959;font-size:25px;padding:4px 12px;cursor:pointer}
+.turn-card{animation:cardArrive .3s ease-out both}
+@keyframes cardArrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.primary{transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+.primary:not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17251f}
+.primary:not(:disabled):hover{filter:brightness(1.07)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:620px){.space-inspector{margin:8px 2px 14px}.inspector-copy{padding:9px 10px}.inspector-copy b{font-size:15px}.inspector-copy span{font-size:10px}}
