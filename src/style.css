@@ -261,3 +261,10 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .mortgage-mark{font-size:6px;font-weight:900;letter-spacing:.5px;color:#a34b38;background:#f1d8cb;padding:2px 3px;line-height:1}
 .holding-row{flex-wrap:wrap}
 .holding-row button{max-width:100%}
+.game-finished{max-width:680px;margin:0 auto 18px;padding:20px;text-align:center;background:linear-gradient(135deg,#fff9e9,#eadcb9);border:3px double #c49c50;box-shadow:5px 6px 0 #c9b88f;color:#173d32;animation:inspectorIn .45s ease-out both}
+.game-finished span,.game-finished b,.game-finished small{display:block}
+.game-finished span{font-size:9px;font-weight:900;letter-spacing:2px;color:#9a7434}
+.game-finished b{font:700 clamp(24px,5vw,36px) Georgia,serif;color:#c93432;margin:8px 0}
+.game-finished small{font-size:11px;color:#81765f}
+.game-player em{font-style:normal;font-size:7px;font-weight:900;letter-spacing:.6px;background:#f2e5ca;color:#98743b;padding:3px 5px}
+.game-player em+em{margin-left:2px}
