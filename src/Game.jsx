@@ -5,6 +5,9 @@ const spaces=['СТАРТ','Средиземноморье','Казна','Бал
 const colors={1:'#8bc5d8',3:'#8bc5d8',6:'#e58caa',8:'#e58caa',9:'#e58caa',11:'#e87555',13:'#e87555',14:'#e87555',16:'#edbd55',18:'#edbd55',19:'#edbd55',21:'#c84e43',23:'#c84e43',24:'#c84e43',26:'#d9bd85',27:'#d9bd85',29:'#d9bd85',31:'#8dbb83',32:'#8dbb83',34:'#8dbb83',37:'#7e83b9',39:'#7e83b9'};
 const prices={1:60,3:60,5:200,6:100,8:100,9:120,11:140,12:150,13:140,14:160,15:200,16:180,18:180,19:200,21:220,23:220,24:240,25:200,26:260,27:260,28:150,29:280,31:300,32:300,34:320,35:200,37:350,39:400};
 const types={5:'Железная дорога',15:'Железная дорога',25:'Железная дорога',35:'Железная дорога',12:'Коммунальное предприятие',28:'Коммунальное предприятие',2:'Общественная казна',7:'Шанс',17:'Общественная казна',22:'Шанс',33:'Общественная казна',36:'Шанс',4:'Налог',38:'Сверхналог',10:'Тюрьма / посещение',20:'Бесплатная стоянка',30:'Отправляйтесь в тюрьму',0:'Старт'};
+const groups={1:[1,3],3:[1,3],6:[6,8,9],8:[6,8,9],9:[6,8,9],11:[11,13,14],13:[11,13,14],14:[11,13,14],16:[16,18,19],18:[16,18,19],19:[16,18,19],21:[21,23,24],23:[21,23,24],24:[21,23,24],26:[26,27,29],27:[26,27,29],29:[26,27,29],31:[31,32,34],32:[31,32,34],34:[31,32,34],37:[37,39],39:[37,39]};
+const houseCosts={1:50,3:50,6:50,8:50,9:50,11:100,13:100,14:100,16:100,18:100,19:100,21:150,23:150,24:150,26:150,27:150,29:150,31:200,32:200,34:200,37:200,39:200};
+
 function boardPosition(i){if(i===0)return{gridRow:11,gridColumn:11};if(i<=9)return{gridRow:11,gridColumn:11-i};if(i===10)return{gridRow:11,gridColumn:1};if(i<=19)return{gridRow:21-i,gridColumn:1};if(i===20)return{gridRow:1,gridColumn:1};if(i<=29)return{gridRow:1,gridColumn:i-19};if(i===30)return{gridRow:1,gridColumn:11};return{gridRow:i-29,gridColumn:11};}
 
 export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
@@ -30,6 +33,9 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const owner=own?.owner_player_id?players.find(p=>p.id===own.owner_player_id):null;
  const price=prices[landed];
  const buyable=Object.keys(prices).map(Number);
+ const ownedProperties=properties.filter(p=>p.owner_player_id===mine?.id&&prices[p.board_index]);
+ const canBuild=(index)=>{const group=groups[index];if(!group||!mine)return false;const rows=group.map(i=>properties.find(p=>p.board_index===i));return rows.every(p=>p&&p.owner_player_id===mine.id)&&rows.every(p=>p.houses===Math.min(...rows.map(x=>x.houses)))&&Math.max(...rows.map(x=>x.houses))<4&&mine.cash>=houseCosts[index];};
+ async function buildHouse(index){setBusy(true);setMsg('');try{const{data,error}=await db.rpc('build_mono_house',{p_room_id:roomInfo.id,p_board_index:index});if(error)throw error;setMsg('Дом построен за '+data.cost+' ₽.');}catch(error){setMsg(error.message||'Не удалось построить дом.')}finally{setBusy(false)}}
  const rent=price ? ((landed===5||landed===15||landed===25||landed===35) ? 50 : ((landed===12||landed===28) ? (roll?.dice?.reduce((a,b)=>a+b,0)||0)*4 : Math.max(2,Math.round(price*.1)))) : 0;
  async function action(fn){
   setBusy(true);setMsg('');
@@ -54,7 +60,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
    </div></div>
    {selectedSpace!==null&&<div className="space-inspector"><div className="inspector-strip" style={{background:colors[selectedSpace]||'#d9bd85'}}/><div className="inspector-copy"><small>КЛЕТКА {selectedSpace+1} · {types[selectedSpace]||'НЕДВИЖИМОСТЬ'}</small><b>{spaces[selectedSpace]}</b><span>{prices[selectedSpace]?('Стоимость: '+prices[selectedSpace]+' ₽ · '+(properties.find(p=>p.board_index===selectedSpace)?.owner_player_id?'Участок уже принадлежит игроку':'Можно приобрести')):'Особая клетка игрового поля'}</span></div><button type="button" onClick={()=>setSelectedSpace(null)} aria-label="Закрыть">×</button></div>}
    <div className="game-lower">
-    <div className="players-card game-players"><div className="players-head"><div><b>Игроки</b><small>Баланс каждого участника</small></div><span>{players.length}/8</span></div>{players.map(p=><div className={'game-player '+(p.id===game.current_player_id?'active-player':'')} key={p.id}><i style={{background:p.color}}/><b>{p.nickname}{p.user_id===myUserId?' (ты)':''}</b><strong>{p.cash} ₽</strong>{p.id===game.current_player_id&&<em>ХОД</em>}</div>)}</div>
+    <div className="players-card game-players"><div className="players-head"><div><b>Игроки</b><small>Баланс каждого участника</small></div><span>{players.length}/8</span></div>{players.map(p=><div className={'game-player '+(p.id===game.current_player_id?'active-player':'')} key={p.id}><i style={{background:p.color}}/><b>{p.nickname}{p.user_id===myUserId?' (ты)':''}</b><strong>{p.cash} ₽</strong>{p.id===game.current_player_id&&<em>ХОД</em>}</div>)}{mine&&<div className="holdings"><div className="holdings-title">МОЯ НЕДВИЖИМОСТЬ <span>{ownedProperties.length}</span></div>{ownedProperties.length===0?<p>Пока нет купленных участков.</p>:ownedProperties.map(p=><div className="holding-row" key={p.board_index}><i style={{background:colors[p.board_index]}}/><div><b>{spaces[p.board_index]}</b><small>{p.houses?('Домов: '+p.houses+'/4'):'Без построек'}</small></div>{canBuild(p.board_index)&&<button disabled={busy} onClick={()=>buildHouse(p.board_index)}>+ Дом · {houseCosts[p.board_index]} ₽</button>}</div>)}</div>}</div>
     <div className="turn-card">
      <div className="turn-label">{myTurn?'ТВОЙ ХОД':'ХОД ИГРОКА: '+(current?.nickname||'—')}</div>
      <h2>{myTurn?'Твой следующий шаг':'Ожидаем соперника'}</h2>
