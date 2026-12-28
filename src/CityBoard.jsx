@@ -59,7 +59,7 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
    if(prop?.has_hotel){box(.28,.26,.2,'#d64a3d',-.22,.38,.22,tile);}
   }
   // Tokens have distinct silhouettes and interpolate tile-by-tile.
-  playersRef.current.forEach((p,index)=>{const g=new THREE.Group();city.add(g);const model=makeToken(index%5,p.color||COLORS[index%8],g);tokenGroups.set(p.id,{group:g,model,from:p.position||0,to:p.position||0,start:performance.now(),duration:0});});
+  playersRef.current.forEach((p,index)=>{const g=new THREE.Group();const initial=pos(p.position||0);g.position.set(initial[0],.25,initial[1]);g.userData.position=p.position||0;city.add(g);const model=makeToken(index%5,p.color||COLORS[index%8],g);tokenGroups.set(p.id,{group:g,model,from:p.position||0,to:p.position||0,start:performance.now(),duration:0});});
   // Label plates are 3D geometry, no emoji or raster token sprites.
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();const pickables=[];
   tiles.forEach((t,i)=>{t.userData.spaceIndex=i;pickables.push(t.children[0]);});
