@@ -441,3 +441,20 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .lobby-piece-picker button{width:27px;height:27px;padding:0;border:1px solid #d4c5a5;background:#fffaf0;border-radius:5px;font-size:16px}
 .lobby-piece-picker button.selected-piece{border:2px solid #36815b;background:#e8f2df}
 @media(max-width:620px){.turn-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:9px auto 0}.turn-tab{padding:6px 7px}.turn-tab b{font-size:10px}.turn-tab small{font-size:8px}.piece-picker{gap:4px}.lobby-piece-picker{width:100%;margin:4px 0 0 34px}}
+
+
+/* Turn controls and construction directly beneath the 3D board */
+.game-action-dock{max-width:980px;margin:-8px auto 20px;padding:13px 15px;background:linear-gradient(145deg,#fffdf5,#eee3ca);border:2px solid #1d493b;border-radius:7px;box-shadow:0 4px 0 #b8a77f,0 8px 18px #17251f18;color:#173d32}
+.dock-caption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.dock-caption span,.dock-builds>b{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#8b7144}
+.dock-caption small{font-size:10px;color:#7b765f}
+.dock-buttons{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.dock-buttons .primary{min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:11px 17px}
+.dock-wait{font-size:11px;color:#81765f;padding:8px 0}
+.dock-builds{margin-top:12px;padding-top:10px;border-top:1px solid #d9cbaa}
+.dock-builds>b{display:block;margin-bottom:7px}
+.dock-build-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #eee5d2}
+.dock-build-row>span{font:700 12px Georgia,serif;flex:1;min-width:0}
+.dock-build-row button{border:1px solid #36815b;background:#e4efdf;color:#28583e;padding:8px 10px;font-size:10px;font-weight:900;white-space:nowrap;cursor:pointer}
+.dock-build-row button:disabled{opacity:.5}
+@media(max-width:620px){.game-action-dock{margin:0 2px 16px;padding:10px}.dock-buttons{display:grid;grid-template-columns:1fr}.dock-buttons .primary{width:100%;min-height:46px}.dock-build-row{align-items:flex-start;flex-wrap:wrap}.dock-build-row>span{flex-basis:100%}.dock-build-row button{flex:1}.dock-caption small{text-align:right}}
