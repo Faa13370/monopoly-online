@@ -198,7 +198,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
      {msg&&<div className="message">{msg}</div>}
     </div>
    </div>
-   <button className="leave-button" onClick={onLeave}><LogOut size={16}/> Выйти в главное меню</button>
+   <button className="leave-button" onClick={onLeave}><LogOut size={16}/> Покинуть комнату</button>
   </section>
   <footer>МОНОПОЛИЯ · ИГРОВОЙ ВЕЧЕР · ДО 8 ИГРОКОВ</footer>
  </main>
