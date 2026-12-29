@@ -36,7 +36,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const isHost=players.find(p=>!p.is_bot)?.user_id===myUserId;
  const currentPlayer=players.find(p=>p.id===game.current_player_id);
  useEffect(()=>{
-  if(!isHost||!currentPlayer?.is_bot||botBusy||game.board_state?.phase==='finished')return;
+  if(!isHost||!currentPlayer?.is_bot||botBusy||game.board_state?.phase==='finished'||game.board_state?.phase==='auction')return;
   const timer=setTimeout(async()=>{
    setBotBusy(true);
    try{
@@ -72,6 +72,18 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  },[roomInfo.id,db]);
 
  useEffect(()=>{setAuctionBid(String((auction?.current_bid||0)+10))},[auction?.current_bid]);
+ useEffect(()=>{
+  const bidder=players.find(p=>p.id===auction?.active_player_id);
+  if(!isHost||game.board_state?.phase!=='auction'||!bidder?.is_bot||botBusy)return;
+  const timer=setTimeout(async()=>{
+   setBotBusy(true);
+   try{const{data,error}=await db.rpc('run_mono_bot_auction',{p_room_id:roomInfo.id});if(error)throw error;setMsg('Бот '+(data?.bot||bidder.nickname)+' сделал ход на аукционе.');}
+   catch(error){setMsg('Ошибка аукциона бота: '+(error.message||'неизвестная ошибка'));}
+   finally{setBotBusy(false)}
+  },850);
+  return()=>clearTimeout(timer);
+ },[isHost,auction?.active_player_id,auction?.current_bid,game.board_state?.phase,botBusy,players,roomInfo.id,db]);
+
  const current=players.find(p=>p.id===game.current_player_id);
  const mine=players.find(p=>p.user_id===myUserId);
  const myTurn=!!mine&&mine.id===game.current_player_id;
