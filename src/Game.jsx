@@ -8,6 +8,8 @@ const prices={1:60,3:60,5:200,6:100,8:100,9:120,11:140,12:150,13:140,14:160,15:2
 const types={5:'Железная дорога',15:'Железная дорога',25:'Железная дорога',35:'Железная дорога',12:'Коммунальное предприятие',28:'Коммунальное предприятие',2:'Общественная казна',7:'Шанс',17:'Общественная казна',22:'Шанс',33:'Общественная казна',36:'Шанс',4:'Налог',38:'Сверхналог',10:'Тюрьма / посещение',20:'Бесплатная стоянка',30:'Отправляйтесь в тюрьму',0:'Старт'};
 const groups={1:[1,3],3:[1,3],6:[6,8,9],8:[6,8,9],9:[6,8,9],11:[11,13,14],13:[11,13,14],14:[11,13,14],16:[16,18,19],18:[16,18,19],19:[16,18,19],21:[21,23,24],23:[21,23,24],24:[21,23,24],26:[26,27,29],27:[26,27,29],29:[26,27,29],31:[31,32,34],32:[31,32,34],34:[31,32,34],37:[37,39],39:[37,39]};
 const houseCosts={1:50,3:50,6:50,8:50,9:50,11:100,13:100,14:100,16:100,18:100,19:100,21:150,23:150,24:150,26:150,27:150,29:150,31:200,32:200,34:200,37:200,39:200};
+const streetRents={1:[2,10,30,90,160,250],3:[4,20,60,180,320,450],6:[6,30,90,270,400,550],8:[6,30,90,270,400,550],9:[8,40,100,300,450,600],11:[10,50,150,450,625,750],13:[10,50,150,450,625,750],14:[12,60,180,500,700,900],16:[14,70,200,550,750,950],18:[14,70,200,550,750,950],19:[16,80,220,600,800,1000],21:[18,90,250,700,875,1050],23:[18,90,250,700,875,1050],24:[20,100,300,750,925,1100],26:[22,110,330,800,975,1150],27:[22,110,330,800,975,1150],29:[24,120,360,850,1025,1200],31:[26,130,390,900,1100,1275],32:[26,130,390,900,1100,1275],34:[28,150,450,1000,1200,1400],37:[35,175,500,1100,1300,1500],39:[50,200,600,1400,1700,2000]};
+const streetRent=(index,houses,hotel,fullSet)=>{const values=streetRents[index];if(!values)return 0;const level=hotel?5:Math.min(4,Math.max(0,houses||0));return values[level]*(level===0&&fullSet?2:1);};
 const pieceIcons=['🚗','🎩','🐕','🚢','👢','🐈','🦆','🏎️'];
 const pieceFor=(players,id)=>pieceIcons[(players.find(p=>p.id===id)?.piece_id??Math.max(0,players.findIndex(p=>p.id===id)))%pieceIcons.length];
 
@@ -96,7 +98,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  async function answerTrade(id,accept){setTradeBusy(true);setMsg('');try{const{error}=await db.rpc('respond_mono_trade',{p_trade_id:id,p_accept:accept});if(error)throw error;setMsg(accept?'Обмен выполнен.':'Предложение отклонено.');}catch(error){setMsg(error.message||'Не удалось обработать обмен.')}finally{setTradeBusy(false)}}
  const ownerRailroads=properties.filter(p=>p.owner_player_id===owner?.id&&[5,15,25,35].includes(p.board_index)).length;
  const ownerUtilities=properties.filter(p=>p.owner_player_id===owner?.id&&[12,28].includes(p.board_index)).length;
- const rent=price&&!own?.is_mortgaged ? ((landed===5||landed===15||landed===25||landed===35) ? [0,25,50,100,200][ownerRailroads] : ((landed===12||landed===28) ? (roll?.dice?.reduce((a,b)=>a+b,0)||0)*(ownerUtilities===2?10:4) : Math.max(2,Math.round(price*.1))* (own?.has_hotel?125:own?.houses===4?80:own?.houses===3?45:own?.houses===2?15:own?.houses===1?5:1))) : 0;
+ const rent=price&&!own?.is_mortgaged ? ((landed===5||landed===15||landed===25||landed===35) ? [0,25,50,100,200][ownerRailroads] : ((landed===12||landed===28) ? (roll?.dice?.reduce((a,b)=>a+b,0)||0)*(ownerUtilities===2?10:4) : streetRent(landed,own?.houses||0,!!own?.has_hotel,groups[landed]?.every(i=>properties.some(p=>p.board_index===i&&p.owner_player_id===owner?.id))))) : 0;
  async function payJailFee(){
   setBusy(true);setMsg('');
   try{const{data,error}=await db.rpc('pay_mono_jail_fee',{p_room_id:roomInfo.id});if(error)throw error;setMsg(data?.message||'Ты вышел из тюрьмы.');}
