@@ -19,7 +19,21 @@ function building(group,x,z,color,kind=0){
   const face2=box(.012,.09,.075,'#8fc2c7',x+w/2+.008,yy,z+xx,group);face2.material=mat('#9ccbd0',.28);
   const side=box(.012,.09,.075,'#8fc2c7',x-w/2-.008,yy,z+xx,group);side.material=mat('#9ccbd0',.28);
  }
+ // Roofline, entrance and small architectural details make blocks easier to distinguish.
  box(w*.35,.08,d*.35,'#6c716b',x,h+.17,z,group);
+ box(.16,.25,.025,'#594a3b',x, .205,z+d/2+.022,group);
+ box(.19,.035,.035,'#d9bd85',x,.34,z+d/2+.035,group);
+ if(kind%3===0){
+  box(w*.72,.055,.12,color,x,h*.68,z+d/2+.045,group);
+  box(.08,.18,.08,'#8a938d',x-w*.3,h+.27,z,group);
+  box(.08,.18,.08,'#8a938d',x+w*.3,h+.27,z,group);
+ }else if(kind%3===1){
+  box(.22,.12,.18,'#a7aaa3',x-w*.2,h+.25,z,group);
+  box(.18,.09,.15,'#777f7c',x+w*.22,h+.23,z,group);
+ }else{
+  box(w*.55,.13,.035,'#f1dfb6',x,h*.78,z+d/2+.05,group);
+  box(w*.48,.025,.045,color,x,h*.78-.09,z+d/2+.055,group);
+ }
 }
 function makeToken(type,color,group){
  const g=new THREE.Group();group.add(g);cylinder(.24,.24,.09,'#d5b879',0,.07,0,g,24);
