@@ -72,6 +72,24 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
   return()=>{live=false;db.removeChannel(channel)};
  },[roomInfo.id,db]);
 
+ useEffect(()=>{
+  let live=true;
+  const refresh=async()=>{
+   const [p,a,t]=await Promise.all([
+    db.from('mono_properties').select('board_index,owner_player_id,houses,has_hotel,is_mortgaged').eq('room_id',roomInfo.id),
+    db.from('mono_auctions').select('*').eq('room_id',roomInfo.id).maybeSingle(),
+    db.from('mono_trades').select('*').eq('room_id',roomInfo.id).order('created_at',{ascending:false})
+   ]);
+   if(!live)return;
+   if(!p.error)setProperties(p.data||[]);
+   if(!a.error)setAuction(a.data||null);
+   if(!t.error)setTrades(t.data||[]);
+  };
+  const timer=setInterval(refresh,12000);
+  const onVisible=()=>{if(document.visibilityState==='visible')refresh()};
+  document.addEventListener('visibilitychange',onVisible);
+  return()=>{live=false;clearInterval(timer);document.removeEventListener('visibilitychange',onVisible)};
+ },[roomInfo.id,db]);
  useEffect(()=>{setAuctionBid(String((auction?.current_bid||0)+10))},[auction?.current_bid]);
  useEffect(()=>{
   const bidder=players.find(p=>p.id===auction?.active_player_id);
