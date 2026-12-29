@@ -499,3 +499,40 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 
 .city-board-loading{max-width:980px;min-height:280px;margin:12px auto;display:grid;place-items:center;background:#e8dfc9;border:2px solid #1d493b;color:#1d493b;font:700 13px Georgia,serif;letter-spacing:.04em}
 @media(max-width:620px){.city-board-loading{min-height:220px;margin:8px 2px;font-size:12px}}
+
+
+/* Mobile game HUD: player balances already live in the turn strip, so avoid a second tall roster */
+.holdings-compact{max-width:900px;margin:12px auto 0;padding:10px 13px;background:#fffaf0;border:1px solid #c9b88f;box-shadow:2px 3px 0 #c9b88f}
+.holdings-compact .holdings-title{margin-bottom:3px}
+.holdings-compact .holding-row:last-child{border-bottom:0}
+@media(max-width:620px){
+ .game-screen{padding-top:10px!important;padding-bottom:18px!important}
+ .game-heading{margin-bottom:8px}
+ .game-heading h1{font-size:26px;margin:2px 0}
+ .game-heading .lead{font-size:10px;margin:3px 0}
+ .turn-strip{margin:5px auto 7px;gap:4px}
+ .turn-tab{padding:5px 6px;grid-template-columns:24px minmax(0,1fr);column-gap:5px}
+ .turn-tab-piece{width:23px;height:25px;font-size:16px}
+ .city-board-wrap{height:clamp(270px,72vw,340px)!important;margin:5px auto 8px!important}
+ .game-status-panel{margin:7px 2px 0!important;padding:8px 10px!important}
+ .status-heading{padding-bottom:6px}
+ .status-event{padding-top:7px;gap:8px}
+ .event-symbol{width:27px;height:27px;font-size:14px}
+ .status-event b{font-size:11px!important}
+ .status-event small{font-size:8px!important}
+ .game-lower{margin:8px auto 0}
+ .holdings-compact{margin:7px 2px 0;padding:7px 9px}
+ .holdings-compact .holding-row{padding:5px 0;gap:6px}
+ .holdings-compact .holding-row>i{height:23px}
+ .holdings-compact .holding-row b{font-size:10px}
+ .holdings-compact .holding-row small{font-size:8px}
+ .holdings-compact .holding-row button{padding:5px 6px;font-size:8px}
+ .turn-card{padding:10px!important;margin-top:7px!important}
+ .turn-card h2{font-size:21px!important;margin:5px 0!important}
+ .turn-card>p{font-size:10px!important;margin:4px 0!important}
+ .landing-card{margin:7px 0 5px}
+ .landing-content{padding:7px}
+ .landing-content>b{font-size:13px}
+ .landing-content>small{font-size:8px}
+ .trade-toolbar{margin:7px 2px}
+}
