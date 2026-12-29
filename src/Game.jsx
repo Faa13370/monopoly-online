@@ -115,6 +115,12 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const ownerRailroads=properties.filter(p=>p.owner_player_id===owner?.id&&[5,15,25,35].includes(p.board_index)).length;
  const ownerUtilities=properties.filter(p=>p.owner_player_id===owner?.id&&[12,28].includes(p.board_index)).length;
  const rent=price&&!own?.is_mortgaged ? ((landed===5||landed===15||landed===25||landed===35) ? [0,25,50,100,200][ownerRailroads] : ((landed===12||landed===28) ? (roll?.dice?.reduce((a,b)=>a+b,0)||0)*(ownerUtilities===2?10:4) : streetRent(landed,own?.houses||0,!!own?.has_hotel,groups[landed]?.every(i=>properties.some(p=>p.board_index===i&&p.owner_player_id===owner?.id))))) : 0;
+ async function useJailCard(){
+  setBusy(true);setMsg('');
+  try{const{data,error}=await db.rpc('use_mono_jail_card',{p_room_id:roomInfo.id});if(error)throw error;setMsg(data?.message||'Ты использовал карту и вышел из тюрьмы.');}
+  catch(error){setMsg(error.message||'Не удалось использовать карту.');}
+  finally{setBusy(false)}
+ }
  async function payJailFee(){
   setBusy(true);setMsg('');
   try{const{data,error}=await db.rpc('pay_mono_jail_fee',{p_room_id:roomInfo.id});if(error)throw error;setMsg(data?.message||'Ты вышел из тюрьмы.');}
@@ -158,7 +164,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
     <div className="dock-main">
      <div className="dock-caption"><span>УПРАВЛЕНИЕ ХОДОМ</span><small>{game.board_state?.phase==='auction'?(auction?.active_player_id===mine?.id?'Твоя ставка':('Аукцион: '+(current?.nickname||'игрок'))):myTurn?'Твой ход':('Сейчас играет '+(current?.nickname||'соперник'))}</small></div>
      <div className="dock-buttons">
-      {myTurn&&game.board_state?.phase==='await_roll'&&<>{mine?.is_in_jail&&<button className="primary" disabled={busy||mine.cash<50} onClick={payJailFee}>ЗАПЛАТИТЬ 50 ₽ И ВЫЙТИ</button>}<button className="primary" disabled={busy} onClick={()=>action('roll_mono_dice')}><Dice5 size={18}/>{busy?'БРОСАЕМ…':mine?.is_in_jail?'БРОСИТЬ НА ДУБЛЬ':'БРОСИТЬ КУБИКИ'}</button></>}
+      {myTurn&&game.board_state?.phase==='await_roll'&&<>{mine?.is_in_jail&&mine?.jail_free_cards>0&&<button className="trade-open" disabled={busy} onClick={useJailCard}>ИСПОЛЬЗОВАТЬ КАРТУ ВЫХОДА ({mine.jail_free_cards})</button>}{mine?.is_in_jail&&<button className="primary" disabled={busy||mine.cash<50} onClick={payJailFee}>ЗАПЛАТИТЬ 50 ₽ И ВЫЙТИ</button>}<button className="primary" disabled={busy} onClick={()=>action('roll_mono_dice')}><Dice5 size={18}/>{busy?'БРОСАЕМ…':mine?.is_in_jail?'БРОСИТЬ НА ДУБЛЬ':'БРОСИТЬ КУБИКИ'}</button></>}
       {myTurn&&game.board_state?.phase==='await_action'&&!mine?.is_bankrupt&&buyable.includes(landed)&&tokenArrived&&!own?.owner_player_id&&!roll?.bought&&!roll?.auction_resolved&&<button className="primary buy-button" disabled={busy} onClick={()=>action('buy_mono_property')}>КУПИТЬ ЗА {price} ₽</button>}
       {myTurn&&game.board_state?.phase==='await_action'&&!mine?.is_bankrupt&&buyable.includes(landed)&&tokenArrived&&!own?.owner_player_id&&!roll?.bought&&!roll?.auction_resolved&&<button className="trade-open" disabled={busy} onClick={startAuction}>ПРОВЕСТИ АУКЦИОН</button>}
       {myTurn&&game.board_state?.phase==='await_action'&&!needsAuction&&<button className="primary" disabled={busy} onClick={()=>action('end_mono_turn')}>{busy?'ПОДОЖДИ…':'ЗАВЕРШИТЬ ХОД'} <ArrowRight size={18}/></button>}
