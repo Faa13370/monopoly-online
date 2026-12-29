@@ -61,18 +61,19 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
    if(groupColors[i])box(.76,.07,.13,groupColors[i],0,.27,-.32,tile);
    if([5,15,25,35].includes(i)){box(.45,.25,.38,'#e9e3d4',0,.37,0,tile);box(.3,.08,.42,'#a34c3d',0,.53,0,tile);for(let k=-1;k<=1;k++)box(.025,.22,.36,'#777b78',k*.12,.39,.02,tile);}
    else if([0,10,20,30].includes(i)){building(tile,0,.02,'#c9a66c',i);if(i===10||i===30){box(.7,.12,.7,'#8c9a88',0,.3,0,tile);for(let k=-1;k<=1;k++)box(.05,.4,.05,'#555e58',k*.25,.52,.3,tile);}}
-   else if(![2,4,7,17,22,33,36,38].includes(i)){
+   let lotBase=null;
+   if(![0,2,4,5,7,10,15,17,20,22,25,30,33,35,36,38].includes(i)){
     // Put the property's building beside its tile, toward the city interior.
     const inward=i<10?[0,-1]:i<20?[1,0]:i<30?[0,1]:[-1,0];
     const lot=new THREE.Group();lot.position.set(inward[0]*1.05,0,inward[1]*1.05);tile.add(lot);
-    box(.78,.08,.78,'#8eaa83',0,.08,0,lot);
+    lotBase=box(.78,.08,.78,'#8eaa83',0,.08,0,lot);
     building(lot,0,.1,groupColors[i]||'#b8b8a8',i);
    }
    if([2,7,17,22,33,36].includes(i)){cylinder(.22,.22,.05,'#d7b85f',0,.34,0,tile,20);const q=box(.05,.3,.05,'#fff0b0',0,.52,0,tile);q.rotation.z=.4;}
    const ownerMark=cylinder(.17,.17,.045,'#ffffff',.25,.34,.25,tile,18);ownerMark.visible=false;
    const inward=i<10?[0,-1]:i<20?[1,0]:i<30?[0,1]:[-1,0];const houseLot=new THREE.Group();houseLot.position.set(inward[0]*1.05,0,inward[1]*1.05);tile.add(houseLot);
    const houseMarks=[];for(let n=0;n<4;n++){const h=box(.16,.18,.16,'#3f9b55',-.48+(n%2)*.96,.23,-.48+Math.floor(n/2)*.96,houseLot);h.visible=false;houseMarks.push(h);}
-   const hotelMark=box(.25,.34,.25,'#d64a3d',.48,.31,.48,houseLot);hotelMark.visible=false;propertyVisuals.set(i,{ownerMark,houseMarks,hotelMark});
+   const hotelMark=box(.25,.34,.25,'#d64a3d',.48,.31,.48,houseLot);hotelMark.visible=false;propertyVisuals.set(i,{ownerMark,houseMarks,hotelMark,lotBase});
   }
   // Tokens have distinct silhouettes and interpolate tile-by-tile.
   playersRef.current.forEach((p,index)=>{const g=new THREE.Group();const initial=pos(p.position||0);g.position.set(initial[0],.25,initial[1]);g.userData.position=p.position||0;city.add(g);const model=makeToken((p.piece_id??index)%8,p.color||COLORS[index%8],g);tokenGroups.set(p.id,{group:g,model,from:p.position||0,to:p.position||0,start:performance.now(),duration:0});});
@@ -84,7 +85,7 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
   let frame=0;let alive=true;let following=false;let lastSelected=null;const followTarget=new THREE.Vector3();const cameraOffset=new THREE.Vector3(7,8,8);
   function selectedFocusValue(value){return value!==null&&value!==undefined;}
   function animate(now){if(!alive)return;frame=requestAnimationFrame(animate);controls.update();
-   propertyVisuals.forEach((v,index)=>{const prop=propertiesRef.current.find(p=>p.board_index===index);const owner=prop?.owner_player_id?playersRef.current.find(p=>p.id===prop.owner_player_id):null;v.ownerMark.visible=!!owner;if(owner)v.ownerMark.material.color.set(owner.color||'#ffffff');v.houseMarks.forEach((h,n)=>{h.visible=!!prop&&!prop.has_hotel&&n<(prop.houses||0);if(owner){h.material.color.set(owner.color||'#3f9b55');h.material.emissive.set(owner.color||'#3f9b55');h.material.emissiveIntensity=.42;}});v.hotelMark.visible=!!prop?.has_hotel;if(owner){v.hotelMark.material.color.set(owner.color||'#d64a3d');v.hotelMark.material.emissive.set(owner.color||'#d64a3d');v.hotelMark.material.emissiveIntensity=.38;}});
+   propertyVisuals.forEach((v,index)=>{const prop=propertiesRef.current.find(p=>p.board_index===index);const owner=prop?.owner_player_id?playersRef.current.find(p=>p.id===prop.owner_player_id):null;v.ownerMark.visible=!!owner;if(owner)v.ownerMark.material.color.set(owner.color||'#ffffff');if(v.lotBase){v.lotBase.material.emissive.set(owner?.color||'#000000');v.lotBase.material.emissiveIntensity=owner?.color?.startsWith('#')?.18:0;}v.houseMarks.forEach((h,n)=>{h.visible=!!prop&&!prop.has_hotel&&n<(prop.houses||0);if(owner){h.material.color.set(owner.color||'#3f9b55');h.material.emissive.set(owner.color||'#3f9b55');h.material.emissiveIntensity=.42;}});v.hotelMark.visible=!!prop?.has_hotel;if(owner){v.hotelMark.material.color.set(owner.color||'#d64a3d');v.hotelMark.material.emissive.set(owner.color||'#d64a3d');v.hotelMark.material.emissiveIntensity=.38;}});
    const selected=selectedRef.current;if(selected!==null&&selected!==undefined){const sp=pos(selected);selection.position.set(sp[0],.32,sp[1]);selection.visible=true;}else selection.visible=false;if(selected!==lastSelected){lastSelected=selected;if(selected!==null&&selected!==undefined){following=false;followTarget.set(...pos(selected));}}
    tokenGroups.forEach((t,id)=>{const p=playersRef.current.find(x=>x.id===id);if(!p)return;const target=Math.max(0,Math.min(39,p.position||0));if(t.to!==target){t.from=t.group.userData.position??t.to;t.to=target;t.start=now;t.duration=650*Math.max(1,(target-t.from+40)%40);t.group.userData.position=t.from;}
     let progress=t.duration?Math.min(1,(now-t.start)/t.duration):1;const steps=(t.to-t.from+40)%40;const stepProgress=progress*steps;const whole=Math.floor(stepProgress),part=stepProgress-whole;const a=(t.from+whole)%40,b=(a+1)%40;const pa=pos(a),pb=pos(b);const x=pa[0]+(pb[0]-pa[0])*part,z=pa[1]+(pb[1]-pa[1])*part;t.group.position.set(x,.25+Math.sin(part*Math.PI)*.16,z);t.model.rotation.y=Math.sin(now*.003)*.08;if(progress>=1){t.duration=0;t.group.userData.position=t.to;}});
