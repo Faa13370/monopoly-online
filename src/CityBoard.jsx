@@ -88,14 +88,19 @@ function makeToken(type,color,group){
   for(let n=0;n<3;n++)add(new THREE.SphereGeometry(.012,8,6),silver,-.115,.35+n*.055,-.078);
   add(new THREE.BoxGeometry(.1,.035,.16),dark,-.115,.565,.005);
  }else if(type===7){
-  // Wheelbarrow with a deep tray, handles and single front wheel.
-  add(new THREE.BoxGeometry(.29,.12,.22),enamel,-.015,.34,.015,0,0,-.12);
-  add(new THREE.BoxGeometry(.24,.025,.18),silver,-.015,.405,.015,0,0,-.12);
-  link(new THREE.Vector3(.1,.29,.08),new THREE.Vector3(.24,.17,.1),.022,dark);
-  link(new THREE.Vector3(.1,.29,-.05),new THREE.Vector3(.24,.17,-.07),.022,dark);
-  add(new THREE.CylinderGeometry(.065,.065,.04,18),dark,.25,.18,.015,Math.PI/2);
-  add(new THREE.CylinderGeometry(.025,.025,.045,12),gold,.25,.18,.015,Math.PI/2);
- }else if(type===5){
+  // Compact racing car, distinct from the classic touring car at index 0.
+  add(new THREE.BoxGeometry(.39,.12,.23),enamel,0,.245,0);
+  add(new THREE.BoxGeometry(.19,.105,.17),dark,-.015,.35,0);
+  add(new THREE.BoxGeometry(.13,.075,.16),silver,-.02,.36,0);
+  add(new THREE.BoxGeometry(.11,.035,.25),gold,-.17,.31,0);
+  add(new THREE.BoxGeometry(.11,.035,.25),gold,.17,.31,0);
+  for(const x of [-.13,.13])for(const z of [-.125,.125]){
+   add(new THREE.CylinderGeometry(.05,.05,.035,16),dark,x,.205,z,Math.PI/2);
+   add(new THREE.CylinderGeometry(.021,.021,.038,12),silver,x,.205,z,Math.PI/2);
+  }
+  add(new THREE.BoxGeometry(.055,.045,.012),gold,.19,.27,-.045);
+  add(new THREE.BoxGeometry(.055,.045,.012),gold,.19,.27,.045);
+}else if(type===5){
   // Compact feline silhouette with pointed ears and curled tail.
   add(new THREE.SphereGeometry(.145,18,14),enamel,0,.29,.035);
   add(new THREE.SphereGeometry(.115,16,12),enamel,0,.43,-.09);
