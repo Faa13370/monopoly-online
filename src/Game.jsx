@@ -95,6 +95,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const owner=own?.owner_player_id?players.find(p=>p.id===own.owner_player_id):null;
  const price=prices[landed];
  const buyable=Object.keys(prices).map(Number);
+ const needsAuction=game.board_state?.phase==='await_action'&&!mine?.is_bankrupt&&buyable.includes(landed)&&!own?.owner_player_id&&!roll?.bought&&!roll?.auction_resolved;
  const ownedProperties=properties.filter(p=>p.owner_player_id===mine?.id&&prices[p.board_index]);
  const canBuild=(index)=>{const group=groups[index];if(!group||!mine||mine.is_bankrupt||!myTurn)return false;const rows=group.map(i=>properties.find(p=>p.board_index===i));return rows.every(p=>p&&p.owner_player_id===mine.id&&!p.has_hotel&&!p.is_mortgaged)&&rows.every(p=>p.houses===Math.min(...rows.map(x=>x.houses)))&&Math.max(...rows.map(x=>x.houses))<4&&mine.cash>=houseCosts[index];};
  const canBuildHotel=(index)=>{const group=groups[index];if(!group||!mine||mine.is_bankrupt||!myTurn)return false;const rows=group.map(i=>properties.find(p=>p.board_index===i));return rows.every(p=>p&&p.owner_player_id===mine.id&&p.houses===4&&!p.has_hotel&&!p.is_mortgaged)&&mine.cash>=houseCosts[index];};
@@ -158,7 +159,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
       {myTurn&&game.board_state?.phase==='await_roll'&&<>{mine?.is_in_jail&&<button className="primary" disabled={busy||mine.cash<50} onClick={payJailFee}>ЗАПЛАТИТЬ 50 ₽ И ВЫЙТИ</button>}<button className="primary" disabled={busy} onClick={()=>action('roll_mono_dice')}><Dice5 size={18}/>{busy?'БРОСАЕМ…':mine?.is_in_jail?'БРОСИТЬ НА ДУБЛЬ':'БРОСИТЬ КУБИКИ'}</button></>}
       {myTurn&&game.board_state?.phase==='await_action'&&!mine?.is_bankrupt&&buyable.includes(landed)&&tokenArrived&&!own?.owner_player_id&&!roll?.bought&&!roll?.auction_resolved&&<button className="primary buy-button" disabled={busy} onClick={()=>action('buy_mono_property')}>КУПИТЬ ЗА {price} ₽</button>}
       {myTurn&&game.board_state?.phase==='await_action'&&!mine?.is_bankrupt&&buyable.includes(landed)&&tokenArrived&&!own?.owner_player_id&&!roll?.bought&&!roll?.auction_resolved&&<button className="trade-open" disabled={busy} onClick={startAuction}>ПРОВЕСТИ АУКЦИОН</button>}
-      {myTurn&&game.board_state?.phase==='await_action'&&<button className="primary" disabled={busy} onClick={()=>action('end_mono_turn')}>{busy?'ПОДОЖДИ…':'ЗАВЕРШИТЬ ХОД'} <ArrowRight size={18}/></button>}
+      {myTurn&&game.board_state?.phase==='await_action'&&!needsAuction&&<button className="primary" disabled={busy} onClick={()=>action('end_mono_turn')}>{busy?'ПОДОЖДИ…':'ЗАВЕРШИТЬ ХОД'} <ArrowRight size={18}/></button>}
       {!myTurn&&<span className="dock-wait">Ожидаем завершения хода соперника</span>}
      </div>
     </div>
