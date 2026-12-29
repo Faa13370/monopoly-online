@@ -37,87 +37,155 @@ function building(group,x,z,color,kind=0){
 }
 function makeToken(type,color,group){
  const g=new THREE.Group();group.add(g);
- const enamel=new THREE.MeshStandardMaterial({color,roughness:.24,metalness:.28});
- const dark=new THREE.MeshStandardMaterial({color:'#252b2b',roughness:.32,metalness:.55});
- const gold=new THREE.MeshStandardMaterial({color:'#d7b66d',roughness:.25,metalness:.72});
- const silver=new THREE.MeshStandardMaterial({color:'#b9c3c2',roughness:.22,metalness:.78});
- const add=(geometry,material,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
- const link=(a,b,r,material)=>{const d=new THREE.Vector3().subVectors(b,a);const m=add(new THREE.CylinderGeometry(r,r,d.length(),12),material,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;};
- // A small polished brass plinth gives every piece the same premium board-game finish.
- add(new THREE.CylinderGeometry(.255,.27,.075,32),gold,0,.075,0);
- add(new THREE.CylinderGeometry(.205,.205,.025,32),dark,0,.124,0);
- add(new THREE.CylinderGeometry(.18,.18,.018,32),enamel,0,.145,0);
+ // All pieces are cast-metal miniatures. Player colour is reserved for the plinth.
+ const silver=new THREE.MeshStandardMaterial({color:'#c9ccca',metalness:.94,roughness:.19});
+ const bright=new THREE.MeshStandardMaterial({color:'#f0f1ed',metalness:.96,roughness:.13});
+ const shadow=new THREE.MeshStandardMaterial({color:'#747c7c',metalness:.9,roughness:.26});
+ const accent=new THREE.MeshStandardMaterial({color:'#a7aeac',metalness:.95,roughness:.16});
+ const gold=new THREE.MeshStandardMaterial({color:'#d7b66d',metalness:.78,roughness:.22});
+ const dark=new THREE.MeshStandardMaterial({color:'#252b2b',metalness:.68,roughness:.28});
+ const add=(geo,material,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+ const box=(w,h,d,material,x,y,z,rx=0,ry=0,rz=0)=>add(new THREE.BoxGeometry(w,h,d),material,x,y,z,rx,ry,rz);
+ const sphere=(r,material,x,y,z,sx=1,sy=1,sz=1)=>{const m=add(new THREE.SphereGeometry(r,20,14),material,x,y,z);m.scale.set(sx,sy,sz);return m;};
+ const cyl=(rt,rb,h,material,x,y,z,seg=24,rx=0,rz=0)=>add(new THREE.CylinderGeometry(rt,rb,h,seg),material,x,y,z,rx,0,rz);
+ const link=(a,b,r,material= silver,r2=r)=>{const d=new THREE.Vector3().subVectors(b,a);const m=add(new THREE.CylinderGeometry(r2,r,d.length(),12),material,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;};
+ const extrude=(points,depth,material,x=0,y=0,z=0,bevel=.018)=>{const s=new THREE.Shape();s.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)s.lineTo(points[i][0],points[i][1]);s.closePath();const geo=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:bevel,bevelThickness:bevel,curveSegments:8});geo.computeVertexNormals();return add(geo,material,x,y,z);};
+ // Turned, polished metal foot with a thin coloured player ring.
+ cyl(.255,.27,.075,gold,0,.075,0,32);
+ cyl(.212,.212,.025,dark,0,.124,0,32);
+ cyl(.188,.188,.024,new THREE.MeshStandardMaterial({color,metalness:.45,roughness:.28}),0,.148,0,32);
+ // A fine bright rim catches the light and separates the miniature from the board.
+ cyl(.192,.192,.012,bright,0,.163,0,32);
  if(type===0){
-  // Vintage touring car.
-  add(new THREE.BoxGeometry(.38,.13,.23),enamel,0,.245,0);
-  add(new THREE.BoxGeometry(.22,.13,.19),enamel,-.015,.365,-.005);
-  add(new THREE.BoxGeometry(.18,.085,.008),silver,-.015,.37,-.105);
-  add(new THREE.BoxGeometry(.18,.085,.008),silver,-.015,.37,.095);
-  for(const x of [-.13,.13])for(const z of [-.125,.125]){add(new THREE.CylinderGeometry(.052,.052,.035,16),dark,x,.205,z,Math.PI/2);add(new THREE.CylinderGeometry(.022,.022,.038,12),silver,x,.205,z,Math.PI/2);}
-  add(new THREE.BoxGeometry(.055,.045,.012),gold,.19,.27,-.04);
-  add(new THREE.BoxGeometry(.055,.045,.012),gold,.19,.27,.04);
- }else if(type===1){
-  // Classic top hat.
-  add(new THREE.CylinderGeometry(.23,.23,.045,32),dark,0,.19,0);
-  add(new THREE.CylinderGeometry(.145,.16,.27,32),enamel,0,.345,0);
-  add(new THREE.CylinderGeometry(.164,.164,.045,32),gold,0,.255,0);
-  add(new THREE.CylinderGeometry(.12,.12,.025,32),dark,0,.49,0);
- }else if(type===2){
-  // Ocean liner with raised bridge, deck and twin funnels.
-  add(new THREE.CapsuleGeometry(.115,.31,4,12),enamel,0,.255,0,Math.PI/2);
-  add(new THREE.BoxGeometry(.27,.09,.2),silver,0,.34,0);
-  add(new THREE.BoxGeometry(.14,.11,.13),enamel,-.015,.43,0);
-  add(new THREE.BoxGeometry(.09,.06,.12),silver,-.02,.51,0);
-  for(const z of [-.065,.065]){add(new THREE.CylinderGeometry(.035,.04,.13,12),gold,.095,.44,z);add(new THREE.CylinderGeometry(.04,.04,.018,12),dark,.095,.51,z);}
-  add(new THREE.BoxGeometry(.28,.025,.21),gold,0,.31,0);
- }else if(type===3){
-  // Little terrier with four legs, body, head, muzzle and ears.
-  add(new THREE.SphereGeometry(.17,18,14),enamel,0,.32,.015);
-  add(new THREE.SphereGeometry(.115,16,12),enamel,0,.43,-.145);
-  add(new THREE.SphereGeometry(.065,12,10),silver,0,.39,-.235);
-  for(const x of [-.105,.105]){link(new THREE.Vector3(x,.29,.08),new THREE.Vector3(x,.17,.08),.035,enamel);add(new THREE.SphereGeometry(.055,10,8),enamel,x,.535,-.14,x<0?0:0,0,x<0?-.35:.35);}
-  add(new THREE.SphereGeometry(.027,10,8),dark,-.045,.45,-.235);
-  add(new THREE.SphereGeometry(.027,10,8),dark,.045,.45,-.235);
-  link(new THREE.Vector3(.12,.34,.1),new THREE.Vector3(.2,.43,.17),.025,enamel);
- }else if(type===4){
-  // Tall lace-up boot.
-  add(new THREE.BoxGeometry(.32,.075,.19),dark,.025,.19,-.035);
-  add(new THREE.BoxGeometry(.2,.16,.17),enamel,-.045,.285,-.045);
-  add(new THREE.BoxGeometry(.13,.28,.15),enamel,-.115,.42,.005);
-  add(new THREE.BoxGeometry(.145,.035,.16),gold,-.115,.29,.005);
-  for(let n=0;n<3;n++)add(new THREE.SphereGeometry(.012,8,6),silver,-.115,.35+n*.055,-.078);
-  add(new THREE.BoxGeometry(.1,.035,.16),dark,-.115,.565,.005);
- }else if(type===7){
-  // Compact racing car, distinct from the classic touring car at index 0.
-  add(new THREE.BoxGeometry(.39,.12,.23),enamel,0,.245,0);
-  add(new THREE.BoxGeometry(.19,.105,.17),dark,-.015,.35,0);
-  add(new THREE.BoxGeometry(.13,.075,.16),silver,-.02,.36,0);
-  add(new THREE.BoxGeometry(.11,.035,.25),gold,-.17,.31,0);
-  add(new THREE.BoxGeometry(.11,.035,.25),gold,.17,.31,0);
-  for(const x of [-.13,.13])for(const z of [-.125,.125]){
-   add(new THREE.CylinderGeometry(.05,.05,.035,16),dark,x,.205,z,Math.PI/2);
-   add(new THREE.CylinderGeometry(.021,.021,.038,12),silver,x,.205,z,Math.PI/2);
+  // Classic 1930s touring car: long bonnet, separate cabin, radiator and four spoked wheels.
+  box(.48,.115,.205,silver,0,.255,0);
+  box(.19,.12,.19,silver,-.015,.355,-.005);
+  box(.145,.082,.012,shadow,-.015,.36,-.103);
+  box(.145,.082,.012,shadow,-.015,.36,.093);
+  box(.18,.025,.21,bright,.17,.29,0);
+  box(.045,.09,.18,accent,.225,.27,0);
+  box(.025,.11,.17,bright,.25,.27,0);
+  for(const z of [-.116,.116])for(const x of [-.15,.15]){
+   cyl(.068,.068,.035,dark,x,.215,z,20,Math.PI/2);
+   cyl(.046,.046,.038,bright,x,.215,z,20,Math.PI/2);
+   cyl(.012,.012,.04,shadow,x,.215,z,12,Math.PI/2);
+   for(let k=0;k<8;k++){const a=k*Math.PI/4;link(new THREE.Vector3(x,.215,z),new THREE.Vector3(x+Math.cos(a)*.036,.215+Math.sin(a)*.036,z),.004,shadow);}
   }
-  add(new THREE.BoxGeometry(.055,.045,.012),gold,.19,.27,-.045);
-  add(new THREE.BoxGeometry(.055,.045,.012),gold,.19,.27,.045);
-}else if(type===5){
-  // Compact feline silhouette with pointed ears and curled tail.
-  add(new THREE.SphereGeometry(.145,18,14),enamel,0,.29,.035);
-  add(new THREE.SphereGeometry(.115,16,12),enamel,0,.43,-.09);
-  for(const x of [-.075,.075])add(new THREE.ConeGeometry(.052,.14,8),enamel,x,.55,-.1,-.12,0,x<0?-.22:.22);
-  add(new THREE.SphereGeometry(.022,10,8),dark,-.045,.445,-.19);
-  add(new THREE.SphereGeometry(.022,10,8),dark,.045,.445,-.19);
-  const tail=new THREE.TorusGeometry(.095,.025,8,18,Math.PI*1.55);add(tail,enamel,-.12,.35,.13,Math.PI/2,0,-.5);
-  for(const x of [-.09,.09])link(new THREE.Vector3(x,.25,.04),new THREE.Vector3(x,.16,.04),.03,enamel);
+  for(const z of [-.065,.065])sphere(.025,bright,.255,.29,z,.45,.7,.7);
+  box(.07,.025,.025,shadow,-.24,.22,0);
+  for(let k=0;k<5;k++)box(.012,.012,.012,bright,.24,.25,-.07+k*.035);
+ }else if(type===1){
+  // Top hat with a broad brim, tapered crown, hatband and top disc.
+  add(new THREE.CylinderGeometry(.235,.235,.035,48),silver,0,.205,0);
+  add(new THREE.CylinderGeometry(.145,.16,.27,40),silver,0,.355,0);
+  add(new THREE.CylinderGeometry(.164,.164,.045,40),bright,0,.255,0);
+  add(new THREE.CylinderGeometry(.145,.145,.032,40),shadow,0,.39,0);
+  add(new THREE.CylinderGeometry(.12,.12,.025,40),bright,0,.505,0);
+  add(new THREE.TorusGeometry(.148,.012,8,40),bright,0,.27,0);
+  add(new THREE.TorusGeometry(.145,.009,8,40),accent,0,.46,0);
+ }else if(type===2){
+  // Scottie dog: compact terrier profile with muzzle, pointed ears, four legs and upright tail.
+  sphere(.15,silver,-.015,.33,.025,1.35,.78,.8);
+  sphere(.102,silver,.13,.43,-.09,1,.95,.9);
+  sphere(.063,bright,.19,.405,-.17,1,.72,.8);
+  sphere(.022,shadow,.21,.43,-.226);
+  for(const x of [.095,.17])sphere(.017,dark,x,.46,-.17);
+  for(const x of [-.115,.095])for(const z of [-.045,.105]){
+   link(new THREE.Vector3(x,.29,z),new THREE.Vector3(x-.012,.17,z),.027,silver,.022);
+   sphere(.025,bright,x-.012,.17,z,.9,.7,.9);
+  }
+  // pointed ears and recognisable Scottie beard
+  add(new THREE.ConeGeometry(.042,.115,10),silver,.105,.535,-.105,0,0,-.25);
+  add(new THREE.ConeGeometry(.042,.115,10),silver,.19,.535,-.105,0,0,.25);
+  link(new THREE.Vector3(-.13,.39,.07),new THREE.Vector3(-.22,.49,.11),.024,silver,.018);
+  sphere(.035,bright,.17,.36,-.205,.8,.6,.55);
+  // collar and tiny round tag
+  add(new THREE.TorusGeometry(.075,.012,8,24),gold,.11,.39,-.08,Math.PI/2,0,0);
+  sphere(.018,bright,.11,.37,-.16);
+ }else if(type===3){
+  // Battleship: tapered hull, raised foredeck, bridge, smokestacks, masts and portholes.
+  extrude([[-.28,.22],[-.23,.16],[.23,.16],[.29,.22],[.22,.29],[-.22,.29]],.18,silver,0,0,-.09,.018);
+  box(.29,.055,.17,bright,-.015,.32,0);
+  box(.16,.09,.13,silver,-.02,.39,0);
+  box(.105,.07,.11,bright,-.035,.47,0);
+  for(const x of [-.13,.09]){
+   cyl(.034,.04,.13,accent,x,.49,0,16);
+   cyl(.028,.028,.012,shadow,x,.56,0,16);
+  }
+  link(new THREE.Vector3(.02,.48,0),new THREE.Vector3(.02,.68,0),.012,bright);
+  link(new THREE.Vector3(-.08,.4,0),new THREE.Vector3(-.08,.59,0),.01,bright);
+  link(new THREE.Vector3(-.08,.55,0),new THREE.Vector3(.04,.55,0),.008,bright);
+  for(let k=0;k<7;k++)sphere(.012,shadow,-.19+k*.06,.245,-.098,.8,.8,.5);
+  for(let k=0;k<7;k++)sphere(.012,bright,-.19+k*.06,.245,.098,.8,.8,.5);
+ }else if(type===4){
+  // Work boot: shaped sole, toe, raised ankle and tall shaft with eyelets and laces.
+  extrude([[-.25,.18],[-.23,.24],[-.05,.25],[.08,.22],[.19,.19],[.24,.18],[.24,.15],[-.25,.15]],.17,dark,0,0,-.085,.012);
+  extrude([[-.22,.23],[-.18,.31],[-.04,.34],[.12,.29],[.22,.22],[.2,.19],[-.22,.19]],.15,silver,0,0,-.075,.02);
+  extrude([[-.12,.29],[-.11,.53],[-.08,.59],[.09,.59],[.12,.54],[.12,.31],[.02,.29]],.145,silver,0,0,-.072,.018);
+  box(.22,.035,.18,bright,0,.585,0);
+  // raised tongue, stitched welt, metal eyelets and crossed laces
+  box(.105,.18,.018,accent,-.015,.42,-.09);
+  for(let n=0;n<4;n++){
+   const y=.37+n*.045;
+   sphere(.012,bright,-.07,y,-.09);
+   sphere(.012,bright,.055,y,-.09);
+   link(new THREE.Vector3(-.06,y,-.105),new THREE.Vector3(.045,y+.035,-.105),.006,bright);
+   link(new THREE.Vector3(.055,y,-.105),new THREE.Vector3(-.05,y+.035,-.105),.006,shadow);
+  }
+  box(.42,.018,.19,bright,0,.19,0);
+ }else if(type===5){
+  // Cat: arched back, distinct feline head, pointed ears, four paws, collar and curled tail.
+  sphere(.145,silver,-.005,.32,.025,1.25,.75,.72);
+  sphere(.105,silver,.13,.435,-.09,1,.95,.9);
+  for(const x of [.07,.18]){
+   add(new THREE.ConeGeometry(.045,.13,12),silver,x,.535,-.095,0,0,x<.1?-.18:.18);
+   add(new THREE.ConeGeometry(.018,.065,10),shadow,x,.54,-.105,0,0,x<.1?-.18:.18);
+  }
+  sphere(.022,shadow,.13,.445,-.184,.7,.8,.6);
+  sphere(.012,dark,.09,.46,-.18);
+  sphere(.012,dark,.17,.46,-.18);
+  for(const x of [-.105,.105])for(const z of [-.035,.09]){
+   link(new THREE.Vector3(x,.28,z),new THREE.Vector3(x-.01,.17,z),.025,silver,.02);
+   sphere(.027,bright,x-.01,.165,z,.9,.55,.8);
+  }
+  // Upright curled tail, formed from a thick metal tube.
+  const tailPts=[];for(let i=0;i<=20;i++){const t=i/20*Math.PI*1.65;tailPts.push(new THREE.Vector3(-.13+Math.sin(t)*.105,.34+Math.cos(t)*.13,.11));}
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tailPts),40,.023,10,false),silver);
+  add(new THREE.TorusGeometry(.075,.012,8,24),gold,.13,.37,-.105,Math.PI/2,0,0);
+  sphere(.018,bright,.13,.35,-.17);
+ }else if(type===6){
+  // Rubber duck: unmistakable rounded body, raised neck, head, bill and tiny wings.
+  sphere(.17,silver,-.015,.3,.025,1.12,.78,.9);
+  sphere(.105,silver,.015,.48,-.095,1,.98,.95);
+  link(new THREE.Vector3(.015,.34,-.075),new THREE.Vector3(.015,.44,-.075),.052,silver);
+  // broad flattened beak facing forward
+  add(new THREE.ConeGeometry(.06,.13,12),gold,.015,.455,-.205,Math.PI/2,0,0);
+  sphere(.014,dark,-.03,.5,-.18);
+  sphere(.014,dark,.06,.5,-.18);
+  sphere(.11,bright,-.14,.32,.045,.65,.55,.38);
+  sphere(.11,bright,.12,.32,.045,.65,.55,.38);
+  for(const x of [-.1,.1])link(new THREE.Vector3(x,.19,.025),new THREE.Vector3(x,.16,.025),.018,shadow);
+  // subtle tail feather and moulded belly contour
+  add(new THREE.ConeGeometry(.035,.085,10),bright,-.19,.39,.02,0,0,Math.PI/2);
  }else{
-  // Small duck with rounded body, neck, head and bright bill.
-  add(new THREE.SphereGeometry(.17,18,14),enamel,0,.29,.025);
-  add(new THREE.CylinderGeometry(.055,.07,.17,14),enamel,0,.43,-.095);
-  add(new THREE.SphereGeometry(.105,16,12),enamel,0,.52,-.105);
-  add(new THREE.ConeGeometry(.055,.14,8),gold,0,.49,-.22,Math.PI/2);
-  add(new THREE.SphereGeometry(.018,8,6),dark,-.045,.54,-.195);
-  add(new THREE.SphereGeometry(.018,8,6),dark,.045,.54,-.195);
-  add(new THREE.BoxGeometry(.22,.035,.09),gold,0,.19,.02);
+  // Streamlined vintage racing car: low body, cockpit, long bonnet, grille and detailed wheels.
+  box(.48,.105,.205,silver,0,.245,0);
+  box(.22,.09,.16,bright,-.045,.32,0);
+  box(.12,.065,.13,shadow,-.045,.375,0);
+  box(.18,.025,.21,bright,.17,.29,0);
+  box(.035,.07,.18,accent,.235,.27,0);
+  for(const z of [-.116,.116])for(const x of [-.15,.15]){
+   cyl(.064,.064,.035,dark,x,.205,z,24,Math.PI/2);
+   cyl(.044,.044,.038,bright,x,.205,z,24,Math.PI/2);
+   cyl(.014,.014,.04,shadow,x,.205,z,12,Math.PI/2);
+   for(let k=0;k<10;k++){const a=k*Math.PI/5;link(new THREE.Vector3(x,.205,z),new THREE.Vector3(x+Math.cos(a)*.034,.205+Math.sin(a)*.034,z),.0035,shadow);}
+  }
+  // twin racing stripes, exhausts and rear fin
+  box(.025,.012,.205,bright,.035,.304,0);
+  box(.025,.012,.205,bright,.09,.304,0);
+  box(.08,.07,.025,silver,-.24,.29,0);
+  for(const z of [-.07,.07])cyl(.012,.012,.09,shadow,-.19,.24,z,10,Math.PI/2);
+  for(let k=0;k<5;k++)box(.009,.009,.012,shadow,.245,.25,-.05+k*.025);
  }
  g.position.y=.1;return g;
 }
