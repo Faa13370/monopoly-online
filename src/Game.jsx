@@ -18,6 +18,8 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const[tokenArrived,setTokenArrived]=useState(false);
  const[msg,setMsg]=useState('');
  const[properties,setProperties]=useState([]);
+ const[auction,setAuction]=useState(null);
+ const[auctionBid,setAuctionBid]=useState('10');
  const[rolling,setRolling]=useState(false);
  const[selectedSpace,setSelectedSpace]=useState(null);
  const[trades,setTrades]=useState([]);
@@ -50,6 +52,13 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
   const load=async()=>{const{data}=await db.from('mono_properties').select('board_index,owner_player_id,houses,has_hotel,is_mortgaged').eq('room_id',roomInfo.id);if(live)setProperties(data||[])};
   load();
   const channel=db.channel('mono-properties-'+roomInfo.id).on('postgres_changes',{event:'*',schema:'public',table:'mono_properties',filter:'room_id=eq.'+roomInfo.id},load).subscribe();
+  return()=>{live=false;db.removeChannel(channel)};
+ },[roomInfo.id,db]);
+ useEffect(()=>{
+  let live=true;
+  const loadAuction=async()=>{const{data}=await db.from('mono_auctions').select('*').eq('room_id',roomInfo.id).maybeSingle();if(live)setAuction(data||null)};
+  loadAuction();
+  const channel=db.channel('mono-auction-'+roomInfo.id).on('postgres_changes',{event:'*',schema:'public',table:'mono_auctions',filter:'room_id=eq.'+roomInfo.id},loadAuction).subscribe();
   return()=>{live=false;db.removeChannel(channel)};
  },[roomInfo.id,db]);
  useEffect(()=>{
@@ -94,6 +103,20 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
   catch(error){setMsg(error.message||'Не удалось заплатить за выход из тюрьмы.');}
   finally{setBusy(false)}
  }
+ async function startAuction(){
+  setBusy(true);setMsg('');
+  try{const{data,error}=await db.rpc('start_mono_auction',{p_room_id:roomInfo.id});if(error)throw error;setMsg('Аукцион начался.');}
+  catch(error){setMsg(error.message||'Не удалось начать аукцион.');}
+  finally{setBusy(false)}
+ }
+ async function auctionAction(pass){
+  setBusy(true);setMsg('');
+  try{const{data,error}=await db.rpc('act_mono_auction',{p_room_id:roomInfo.id,p_bid:pass?null:Number(auctionBid),p_pass:pass});if(error)throw error;
+   if(data?.finished)setMsg(data.winner_player_id?'Аукцион завершён: собственность продана за '+data.price+' ₽.':'Аукцион завершён без ставок.');
+   else setMsg(pass?'Ставка пропущена.':'Ставка принята.');
+  }catch(error){setMsg(error.message||'Не удалось сделать ход на аукционе.');}
+  finally{setBusy(false)}
+ }
  async function action(fn){
   setBusy(true);setMsg('');
   if(fn==='roll_mono_dice'){setRolling(true);await new Promise(resolve=>setTimeout(resolve,850));}
@@ -119,12 +142,18 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
      <div className="dock-buttons">
       {myTurn&&game.board_state?.phase==='await_roll'&&<>{mine?.is_in_jail&&<button className="primary" disabled={busy||mine.cash<50} onClick={payJailFee}>ЗАПЛАТИТЬ 50 ₽ И ВЫЙТИ</button>}<button className="primary" disabled={busy} onClick={()=>action('roll_mono_dice')}><Dice5 size={18}/>{busy?'БРОСАЕМ…':mine?.is_in_jail?'БРОСИТЬ НА ДУБЛЬ':'БРОСИТЬ КУБИКИ'}</button></>}
       {myTurn&&game.board_state?.phase==='await_action'&&!mine?.is_bankrupt&&buyable.includes(landed)&&tokenArrived&&!own?.owner_player_id&&!roll?.bought&&<button className="primary buy-button" disabled={busy} onClick={()=>action('buy_mono_property')}>КУПИТЬ ЗА {price} ₽</button>}
+      {myTurn&&game.board_state?.phase==='await_action'&&!mine?.is_bankrupt&&buyable.includes(landed)&&tokenArrived&&!own?.owner_player_id&&!roll?.bought&&<button className="trade-open" disabled={busy} onClick={startAuction}>ПРОВЕСТИ АУКЦИОН</button>}
       {myTurn&&game.board_state?.phase==='await_action'&&<button className="primary" disabled={busy} onClick={()=>action('end_mono_turn')}>{busy?'ПОДОЖДИ…':'ЗАВЕРШИТЬ ХОД'} <ArrowRight size={18}/></button>}
       {!myTurn&&<span className="dock-wait">Ожидаем завершения хода соперника</span>}
      </div>
     </div>
     {myTurn&&ownedProperties.some(p=>canBuild(p.board_index)||canBuildHotel(p.board_index))&&<div className="dock-builds"><b>СТРОИТЕЛЬСТВО</b>{ownedProperties.filter(p=>canBuild(p.board_index)||canBuildHotel(p.board_index)).map(p=><div className="dock-build-row" key={p.board_index}><span>{spaces[p.board_index]}</span>{canBuild(p.board_index)&&<button disabled={busy} onClick={()=>buildHouse(p.board_index)}>＋ Дом · {houseCosts[p.board_index]} ₽</button>}{canBuildHotel(p.board_index)&&<button disabled={busy} onClick={()=>buildHotel(p.board_index)}>★ Отель · {houseCosts[p.board_index]} ₽</button>}</div>)}</div>}
    </div>
+   {game.board_state?.phase==='auction'&&auction&&<div className="auction-panel">
+    <div className="auction-head"><div><small>АУКЦИОН · {spaces[auction.board_index]}</small><b>{auction.current_bid?('Текущая ставка: '+auction.current_bid+' ₽'):'Начальная ставка: 10 ₽'}</b></div><span>Ход: {players.find(p=>p.id===auction.active_player_id)?.nickname||'игрок'}</span></div>
+    {auction.highest_bidder_id&&<p>Лидер: {players.find(p=>p.id===auction.highest_bidder_id)?.nickname||'игрок'}</p>}
+    {players.find(p=>p.user_id===myUserId)?.id===auction.active_player_id?<div className="auction-controls"><input type="number" min={auction.current_bid+10} step="10" max={mine?.cash||0} value={auctionBid} onChange={e=>setAuctionBid(e.target.value)}/><button className="primary" disabled={busy||Number(auctionBid)<auction.current_bid+10||Number(auctionBid)>(mine?.cash||0)} onClick={()=>auctionAction(false)}>СДЕЛАТЬ СТАВКУ</button><button className="trade-open" disabled={busy} onClick={()=>auctionAction(true)}>ПАС</button></div>:<small>Ожидаем ставку участника аукциона.</small>}
+   </div>}
    {selectedSpace!==null&&<div className="space-inspector"><div className="inspector-strip" style={{background:colors[selectedSpace]||'#d9bd85'}}/><div className="inspector-copy"><small>КЛЕТКА {selectedSpace+1} · {types[selectedSpace]||'НЕДВИЖИМОСТЬ'}</small><b>{spaces[selectedSpace]}</b><span>{prices[selectedSpace]?('Стоимость: '+prices[selectedSpace]+' ₽ · '+(properties.find(p=>p.board_index===selectedSpace)?.owner_player_id?'Участок уже принадлежит игроку':'Можно приобрести')):'Особая клетка игрового поля'}</span></div><button type="button" onClick={()=>setSelectedSpace(null)} aria-label="Закрыть">×</button></div>}
    {!mine?.is_bankrupt&&game.board_state?.phase!=='finished'&&<div className="trade-toolbar"><button className="trade-open" onClick={()=>setTradeOpen(v=>!v)}>⇄ ПРЕДЛОЖИТЬ ОБМЕН</button><span>Меняйся улицами и деньгами с другими игроками</span></div>}
    {!mine?.is_bankrupt&&trades.some(t=>t.status==='pending'&&(t.to_player_id===mine?.id||t.from_player_id===mine?.id))&&<div className="trade-inbox"><b>ПРЕДЛОЖЕНИЯ ОБМЕНА</b>{trades.filter(t=>t.status==='pending'&&(t.to_player_id===mine?.id||t.from_player_id===mine?.id)).map(t=><div className="trade-item" key={t.id}><span>{players.find(p=>p.id===(t.from_player_id===mine?.id?t.to_player_id:t.from_player_id))?.nickname||'Игрок'}: {t.from_player_id===mine?.id?'твоё предложение':'предлагает тебе'}</span><small>{t.offer_cash} ₽ + {t.offer_properties.map(i=>spaces[i]).join(', ')||'без участков'} ⇄ {t.request_cash} ₽ + {t.request_properties.map(i=>spaces[i]).join(', ')||'без участков'}</small>{t.to_player_id===mine?.id&&<div><button disabled={tradeBusy} onClick={()=>answerTrade(t.id,true)}>Принять</button><button disabled={tradeBusy} onClick={()=>answerTrade(t.id,false)}>Отклонить</button></div>}</div>)}</div>}
