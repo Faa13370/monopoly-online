@@ -15,6 +15,7 @@ function boardPosition(i){if(i===0)return{gridRow:11,gridColumn:11};if(i<=9)retu
 
 export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const[busy,setBusy]=useState(false);
+ const[tokenArrived,setTokenArrived]=useState(false);
  const[msg,setMsg]=useState('');
  const[properties,setProperties]=useState([]);
  const[rolling,setRolling]=useState(false);
@@ -64,6 +65,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const myTurn=!!mine&&mine.id===game.current_player_id;
  const winner=players.find(p=>p.id===game.current_player_id&&!p.is_bankrupt);
  const roll=game.board_state?.last_roll;
+ useEffect(()=>{setTokenArrived(false)},[roll?.position,game.current_player_id]);
  const landed=roll?.position;
  const own=properties.find(p=>p.board_index===landed);
  const owner=own?.owner_player_id?players.find(p=>p.id===own.owner_player_id):null;
@@ -104,13 +106,13 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
   <section className="game-screen">
    <div className="game-heading"><div className="eyebrow">{game.board_state?.phase==='finished'?'ПАРТИЯ ЗАВЕРШЕНА':'ИГРА НАЧАЛАСЬ · ХОД '+game.turn_number}</div><h1>Монополия<span>.</span></h1><p className="lead">Комната {roomInfo.code} · Бросай кубики и двигайся по полю.</p></div>
    {game.board_state?.phase==='finished'&&<div className="game-finished"><span>ПОБЕДИТЕЛЬ ПАРТИИ</span><b>{winner?.nickname||'Ничья'}</b><small>Империя построена. Партия завершена.</small></div>}
-   <div className="turn-strip" aria-label="Очередь игроков">{players.map((p,i)=><div key={p.id} className={"turn-tab "+(p.id===game.current_player_id?"turn-tab-active":"")+(p.is_bankrupt?" turn-tab-out":"")}><span className="turn-tab-piece" style={{"--piece-color":p.color}}>{pieceFor(players,p.id)}</span><b>{p.nickname}</b><small>{p.id===game.current_player_id?(roll?.dice?"Кубики: "+roll.dice.join(" + ")+" = "+roll.dice.reduce((x,y)=>x+y,0):"Сейчас ход"):(p.cash+" ₽")}</small></div>)}</div><CityBoard players={players} properties={properties} selectedSpace={selectedSpace} onSelectSpace={setSelectedSpace} activePlayerId={game.current_player_id}/>
+   <div className="turn-strip" aria-label="Очередь игроков">{players.map((p,i)=><div key={p.id} className={"turn-tab "+(p.id===game.current_player_id?"turn-tab-active":"")+(p.is_bankrupt?" turn-tab-out":"")}><span className="turn-tab-piece" style={{"--piece-color":p.color}}>{pieceFor(players,p.id)}</span><b>{p.nickname}</b><small>{p.id===game.current_player_id?(roll?.dice?"Кубики: "+roll.dice.join(" + ")+" = "+roll.dice.reduce((x,y)=>x+y,0):"Сейчас ход"):(p.cash+" ₽")}</small></div>)}</div><CityBoard players={players} properties={properties} selectedSpace={selectedSpace} onSelectSpace={setSelectedSpace} activePlayerId={game.current_player_id} onMovementComplete={()=>setTokenArrived(true)}/>
    <div className="game-action-dock">
     <div className="dock-main">
      <div className="dock-caption"><span>УПРАВЛЕНИЕ ХОДОМ</span><small>{myTurn?'Твой ход':('Сейчас играет '+(current?.nickname||'соперник'))}</small></div>
      <div className="dock-buttons">
       {myTurn&&game.board_state?.phase==='await_roll'&&<button className="primary" disabled={busy} onClick={()=>action('roll_mono_dice')}><Dice5 size={18}/>{busy?'БРОСАЕМ…':mine?.is_in_jail?'ВЫЙТИ ИЗ ТЮРЬМЫ':'БРОСИТЬ КУБИКИ'}</button>}
-      {myTurn&&game.board_state?.phase==='await_action'&&!mine?.is_bankrupt&&buyable.includes(landed)&&!own?.owner_player_id&&!roll?.bought&&<button className="primary buy-button" disabled={busy} onClick={()=>action('buy_mono_property')}>КУПИТЬ ЗА {price} ₽</button>}
+      {myTurn&&game.board_state?.phase==='await_action'&&!mine?.is_bankrupt&&buyable.includes(landed)&&tokenArrived&&!own?.owner_player_id&&!roll?.bought&&<button className="primary buy-button" disabled={busy} onClick={()=>action('buy_mono_property')}>КУПИТЬ ЗА {price} ₽</button>}
       {myTurn&&game.board_state?.phase==='await_action'&&<button className="primary" disabled={busy} onClick={()=>action('end_mono_turn')}>{busy?'ПОДОЖДИ…':'ЗАВЕРШИТЬ ХОД'} <ArrowRight size={18}/></button>}
       {!myTurn&&<span className="dock-wait">Ожидаем завершения хода соперника</span>}
      </div>
