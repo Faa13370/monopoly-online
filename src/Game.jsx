@@ -36,7 +36,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
  const isHost=players.find(p=>!p.is_bot)?.user_id===myUserId;
  const currentPlayer=players.find(p=>p.id===game.current_player_id);
  useEffect(()=>{
-  const phase=game.board_state?.phase;const botCanAct=phase==='await_roll'||(phase==='await_action'&&!!game.board_state?.last_roll?.auction_resolved);
+  const phase=game.board_state?.phase;const botCanAct=phase==='await_roll'||(phase==='await_action'&&(!!game.board_state?.last_roll?.auction_resolved||game.board_state?.last_roll?.event==='Тюрьма'));
   if(!isHost||!currentPlayer?.is_bot||botBusy||!botCanAct)return;
   const timer=setTimeout(async()=>{
    setBotBusy(true);
