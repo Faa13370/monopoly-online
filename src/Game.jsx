@@ -162,7 +162,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
       {myTurn&&game.board_state?.phase==='await_action'&&!mine?.is_bankrupt&&buyable.includes(landed)&&tokenArrived&&!own?.owner_player_id&&!roll?.bought&&!roll?.auction_resolved&&<button className="primary buy-button" disabled={busy} onClick={()=>action('buy_mono_property')}>КУПИТЬ ЗА {price} ₽</button>}
       {myTurn&&game.board_state?.phase==='await_action'&&!mine?.is_bankrupt&&buyable.includes(landed)&&tokenArrived&&!own?.owner_player_id&&!roll?.bought&&!roll?.auction_resolved&&<button className="trade-open" disabled={busy} onClick={startAuction}>ПРОВЕСТИ АУКЦИОН</button>}
       {myTurn&&game.board_state?.phase==='await_action'&&!needsAuction&&<button className="primary" disabled={busy} onClick={()=>action('end_mono_turn')}>{busy?'ПОДОЖДИ…':'ЗАВЕРШИТЬ ХОД'} <ArrowRight size={18}/></button>}
-      {!myTurn&&<span className="dock-wait">Ожидаем завершения хода соперника</span>}
+      {!myTurn&&!(game.board_state?.phase==='auction'&&auction?.active_player_id===mine?.id)&&<span className="dock-wait">Ожидаем завершения хода соперника</span>}
      </div>
     </div>
     {myTurn&&ownedProperties.some(p=>canBuild(p.board_index)||canBuildHotel(p.board_index))&&<div className="dock-builds"><b>СТРОИТЕЛЬСТВО</b>{ownedProperties.filter(p=>canBuild(p.board_index)||canBuildHotel(p.board_index)).map(p=><div className="dock-build-row" key={p.board_index}><span>{spaces[p.board_index]}</span>{canBuild(p.board_index)&&<button disabled={busy} onClick={()=>buildHouse(p.board_index)}>＋ Дом · {houseCosts[p.board_index]} ₽</button>}{canBuildHotel(p.board_index)&&<button disabled={busy} onClick={()=>buildHotel(p.board_index)}>★ Отель · {houseCosts[p.board_index]} ₽</button>}</div>)}</div>}
