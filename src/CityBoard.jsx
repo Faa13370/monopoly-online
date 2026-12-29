@@ -36,15 +36,84 @@ function building(group,x,z,color,kind=0){
  }
 }
 function makeToken(type,color,group){
- const g=new THREE.Group();group.add(g);cylinder(.24,.24,.09,'#d5b879',0,.07,0,g,24);
- if(type===1){cylinder(.16,.16,.28,'#242b2b',0,.27,0,g);cylinder(.3,.3,.055,'#202626',0,.14,0,g,24);cylinder(.12,.12,.04,color,0,.42,0,g);}
- else if(type===0||type===2){const body=box(.34,.13,.2,color,0,.2,0,g);body.rotation.z=.06;for(const x of [-.12,.12])for(const z of [-.13,.13])cylinder(.055,.055,.035,'#202020',x,.12,z,g,12);box(.16,.12,.16,color,.02,.32,-.01,g);}
- else if(type===3){box(.32,.2,.12,color,0,.24,0,g);const nose=new THREE.Mesh(new THREE.ConeGeometry(.13,.28,4),mat(color));nose.rotation.x=Math.PI/2;nose.position.set(0,.24,-.17);g.add(nose);cylinder(.06,.06,.28,'#e6dfc8',0,.46,0,g);}
- else if(type===4){cylinder(.14,.18,.27,'#b77a48',0,.25,0,g);const head=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat('#b77a48'));head.position.set(0,.46,-.04);g.add(head);for(const x of [-.1,.1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.055,.15,6),mat('#8d5938'));ear.position.set(x,.57,-.03);g.add(ear);}}
- else if(type===5){const leg=cylinder(.11,.13,.27,color,-.06,.23,.02,g);leg.rotation.z=-.25;box(.28,.12,.19,color,.08,.17,-.08,g);box(.12,.2,.1,color,-.04,.42,.02,g);}
- else if(type===6){cylinder(.14,.14,.25,color,0,.24,0,g);const head=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(color));head.position.set(0,.43,-.04);g.add(head);for(const x of [-.1,.1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.06,.18,6),mat(color));ear.position.set(x,.59,-.04);g.add(ear);}}
- else if(type===7){const body=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),mat('#e6b83f'));body.scale.set(1,.8,1.25);body.position.set(0,.27,0);g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),mat('#e6b83f'));head.position.set(0,.45,-.15);g.add(head);const beak=new THREE.Mesh(new THREE.ConeGeometry(.06,.18,6),mat('#e98235'));beak.rotation.x=Math.PI/2;beak.position.set(0,.43,-.29);g.add(beak);}
- else {cylinder(.14,.2,.3,color,0,.25,0,g);cylinder(.23,.23,.045,'#d5b879',0,.43,0,g);}
+ const g=new THREE.Group();group.add(g);
+ const enamel=new THREE.MeshStandardMaterial({color,roughness:.24,metalness:.28});
+ const dark=new THREE.MeshStandardMaterial({color:'#252b2b',roughness:.32,metalness:.55});
+ const gold=new THREE.MeshStandardMaterial({color:'#d7b66d',roughness:.25,metalness:.72});
+ const silver=new THREE.MeshStandardMaterial({color:'#b9c3c2',roughness:.22,metalness:.78});
+ const add=(geometry,material,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+ const link=(a,b,r,material)=>{const d=new THREE.Vector3().subVectors(b,a);const m=add(new THREE.CylinderGeometry(r,r,d.length(),12),material,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;};
+ // A small polished brass plinth gives every piece the same premium board-game finish.
+ add(new THREE.CylinderGeometry(.255,.27,.075,32),gold,0,.075,0);
+ add(new THREE.CylinderGeometry(.205,.205,.025,32),dark,0,.124,0);
+ add(new THREE.CylinderGeometry(.18,.18,.018,32),enamel,0,.145,0);
+ if(type===0){
+  // Vintage touring car.
+  add(new THREE.BoxGeometry(.38,.13,.23),enamel,0,.245,0);
+  add(new THREE.BoxGeometry(.22,.13,.19),enamel,-.015,.365,-.005);
+  add(new THREE.BoxGeometry(.18,.085,.008),silver,-.015,.37,-.105);
+  add(new THREE.BoxGeometry(.18,.085,.008),silver,-.015,.37,.095);
+  for(const x of [-.13,.13])for(const z of [-.125,.125]){add(new THREE.CylinderGeometry(.052,.052,.035,16),dark,x,.205,z,Math.PI/2);add(new THREE.CylinderGeometry(.022,.022,.038,12),silver,x,.205,z,Math.PI/2);}
+  add(new THREE.BoxGeometry(.055,.045,.012),gold,.19,.27,-.04);
+  add(new THREE.BoxGeometry(.055,.045,.012),gold,.19,.27,.04);
+ }else if(type===1){
+  // Classic top hat.
+  add(new THREE.CylinderGeometry(.23,.23,.045,32),dark,0,.19,0);
+  add(new THREE.CylinderGeometry(.145,.16,.27,32),enamel,0,.345,0);
+  add(new THREE.CylinderGeometry(.164,.164,.045,32),gold,0,.255,0);
+  add(new THREE.CylinderGeometry(.12,.12,.025,32),dark,0,.49,0);
+ }else if(type===2){
+  // Ocean liner with raised bridge, deck and twin funnels.
+  add(new THREE.CapsuleGeometry(.115,.31,4,12),enamel,0,.255,0,Math.PI/2);
+  add(new THREE.BoxGeometry(.27,.09,.2),silver,0,.34,0);
+  add(new THREE.BoxGeometry(.14,.11,.13),enamel,-.015,.43,0);
+  add(new THREE.BoxGeometry(.09,.06,.12),silver,-.02,.51,0);
+  for(const z of [-.065,.065]){add(new THREE.CylinderGeometry(.035,.04,.13,12),gold,.095,.44,z);add(new THREE.CylinderGeometry(.04,.04,.018,12),dark,.095,.51,z);}
+  add(new THREE.BoxGeometry(.28,.025,.21),gold,0,.31,0);
+ }else if(type===3){
+  // Little terrier with four legs, body, head, muzzle and ears.
+  add(new THREE.SphereGeometry(.17,18,14),enamel,0,.32,.015);
+  add(new THREE.SphereGeometry(.115,16,12),enamel,0,.43,-.145);
+  add(new THREE.SphereGeometry(.065,12,10),silver,0,.39,-.235);
+  for(const x of [-.105,.105]){link(new THREE.Vector3(x,.29,.08),new THREE.Vector3(x,.17,.08),.035,enamel);add(new THREE.SphereGeometry(.055,10,8),enamel,x,.535,-.14,x<0?0:0,0,x<0?-.35:.35);}
+  add(new THREE.SphereGeometry(.027,10,8),dark,-.045,.45,-.235);
+  add(new THREE.SphereGeometry(.027,10,8),dark,.045,.45,-.235);
+  link(new THREE.Vector3(.12,.34,.1),new THREE.Vector3(.2,.43,.17),.025,enamel);
+ }else if(type===4){
+  // Tall lace-up boot.
+  add(new THREE.BoxGeometry(.32,.075,.19),dark,.025,.19,-.035);
+  add(new THREE.BoxGeometry(.2,.16,.17),enamel,-.045,.285,-.045);
+  add(new THREE.BoxGeometry(.13,.28,.15),enamel,-.115,.42,.005);
+  add(new THREE.BoxGeometry(.145,.035,.16),gold,-.115,.29,.005);
+  for(let n=0;n<3;n++)add(new THREE.SphereGeometry(.012,8,6),silver,-.115,.35+n*.055,-.078);
+  add(new THREE.BoxGeometry(.1,.035,.16),dark,-.115,.565,.005);
+ }else if(type===5){
+  // Wheelbarrow with a deep tray, handles and single front wheel.
+  add(new THREE.BoxGeometry(.29,.12,.22),enamel,-.015,.34,.015,0,0,-.12);
+  add(new THREE.BoxGeometry(.24,.025,.18),silver,-.015,.405,.015,0,0,-.12);
+  link(new THREE.Vector3(.1,.29,.08),new THREE.Vector3(.24,.17,.1),.022,dark);
+  link(new THREE.Vector3(.1,.29,-.05),new THREE.Vector3(.24,.17,-.07),.022,dark);
+  add(new THREE.CylinderGeometry(.065,.065,.04,18),dark,.25,.18,.015,Math.PI/2);
+  add(new THREE.CylinderGeometry(.025,.025,.045,12),gold,.25,.18,.015,Math.PI/2);
+ }else if(type===6){
+  // Compact feline silhouette with pointed ears and curled tail.
+  add(new THREE.SphereGeometry(.145,18,14),enamel,0,.29,.035);
+  add(new THREE.SphereGeometry(.115,16,12),enamel,0,.43,-.09);
+  for(const x of [-.075,.075])add(new THREE.ConeGeometry(.052,.14,8),enamel,x,.55,-.1,-.12,0,x<0?-.22:.22);
+  add(new THREE.SphereGeometry(.022,10,8),dark,-.045,.445,-.19);
+  add(new THREE.SphereGeometry(.022,10,8),dark,.045,.445,-.19);
+  const tail=new THREE.TorusGeometry(.095,.025,8,18,Math.PI*1.55);add(tail,enamel,-.12,.35,.13,Math.PI/2,0,-.5);
+  for(const x of [-.09,.09])link(new THREE.Vector3(x,.25,.04),new THREE.Vector3(x,.16,.04),.03,enamel);
+ }else{
+  // Small duck with rounded body, neck, head and bright bill.
+  add(new THREE.SphereGeometry(.17,18,14),enamel,0,.29,.025);
+  add(new THREE.CylinderGeometry(.055,.07,.17,14),enamel,0,.43,-.095);
+  add(new THREE.SphereGeometry(.105,16,12),enamel,0,.52,-.105);
+  add(new THREE.ConeGeometry(.055,.14,8),gold,0,.49,-.22,Math.PI/2);
+  add(new THREE.SphereGeometry(.018,8,6),dark,-.045,.54,-.195);
+  add(new THREE.SphereGeometry(.018,8,6),dark,.045,.54,-.195);
+  add(new THREE.BoxGeometry(.22,.035,.09),gold,0,.19,.02);
+ }
  g.position.y=.1;return g;
 }
 export default function CityBoard({players,properties,selectedSpace,onSelectSpace,activePlayerId,onMovementComplete}){
