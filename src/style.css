@@ -494,3 +494,5 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .auction-controls input{width:112px;min-height:42px;padding:9px;border:1px solid #c6b58c;background:#fffdf7;color:#173d32;font-family:inherit;font-size:14px;font-weight:700}
 .auction-controls button{min-height:42px}
 @media(max-width:620px){.auction-panel{margin:10px 2px;padding:11px}.auction-head b{font-size:15px}.auction-controls{display:grid;grid-template-columns:1fr 1fr}.auction-controls input{width:100%;grid-column:1/-1}.auction-controls button{width:100%}}
+
+.lobby-piece-picker button:disabled{opacity:.28;filter:grayscale(1);cursor:not-allowed;background:#e5dfd2}.lobby-piece-picker button:disabled:active{transform:none}
