@@ -42,7 +42,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
    try{
     const{data,error}=await db.rpc('run_mono_bot_turn',{p_room_id:roomInfo.id});
     if(error)throw error;
-    setMsg(data?.purchase?'Бот '+data.bot+' купил участок.':'Ход бота '+data.bot+' завершён.');
+    setMsg(data?.purchase?'Бот '+data.bot+' купил участок.':data?.auction?'Бот '+data.bot+' отказался от покупки — начался аукцион.':'Ход бота '+data.bot+' завершён.');
    }catch(error){setMsg('Ошибка хода бота: '+(error.message||'неизвестная ошибка'));}
    finally{setBotBusy(false);}
   },1100);
