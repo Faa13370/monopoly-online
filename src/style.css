@@ -458,3 +458,25 @@ nav{position:relative;z-index:2;background:#f8f1e2;border-bottom:2px solid #1d49
 .dock-build-row button{border:1px solid #36815b;background:#e4efdf;color:#28583e;padding:8px 10px;font-size:10px;font-weight:900;white-space:nowrap;cursor:pointer}
 .dock-build-row button:disabled{opacity:.5}
 @media(max-width:620px){.game-action-dock{margin:0 2px 16px;padding:10px}.dock-buttons{display:grid;grid-template-columns:1fr}.dock-buttons .primary{width:100%;min-height:46px}.dock-build-row{align-items:flex-start;flex-wrap:wrap}.dock-build-row>span{flex-basis:100%}.dock-build-row button{flex:1}.dock-caption small{text-align:right}}
+
+
+/* Refined player dashboard and match event panel */
+.game-status-panel{max-width:900px;margin:18px auto 0;padding:14px 16px;background:linear-gradient(135deg,#fffdf5,#f0e5cc);border:1px solid #c9b88f;box-shadow:3px 4px 0 #c9b88f;color:#29483a}
+.status-heading{display:flex;align-items:center;gap:9px;padding-bottom:10px;border-bottom:1px solid #e4d8be}
+.status-heading>div{display:flex;flex-direction:column;gap:3px;flex:1}
+.status-heading b{font-size:9px;letter-spacing:1.5px;color:#8b7144}
+.status-heading small{font-size:10px;color:#89816c}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#36815b;box-shadow:0 0 0 4px #36815b20}
+.status-turn{font-size:9px;font-weight:900;letter-spacing:1px;color:#c93432}
+.status-event{display:flex;align-items:center;gap:11px;padding-top:12px}
+.event-symbol{width:36px;height:36px;display:grid;place-items:center;flex:none;background:#e8efdf;border:1px solid #c8d6bd;border-radius:50%;font-size:18px}
+.status-event>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.status-event b{font:700 13px/1.35 Georgia,serif;color:#173d32;overflow-wrap:anywhere}
+.status-event small{font-size:10px;line-height:1.4;color:#837a66}
+.game-players{border:1px solid #c9b88f!important;box-shadow:3px 4px 0 #c9b88f!important;background:#fffaf0!important}
+.game-player{position:relative;padding:11px 9px!important;margin:5px 0;border:1px solid #e8dfce;background:#fffdf7;transition:background .2s,border-color .2s,transform .2s}
+.game-player.active-player{background:#edf3e6!important;border:1px solid #36815b!important;box-shadow:inset 4px 0 #36815b,0 2px 6px #173d3210;transform:translateX(2px)}
+.game-player>strong{font-variant-numeric:tabular-nums;color:#173d32}
+.game-player em{border:1px solid #e4d8be}
+.game-player.active-player em{background:#36815b;color:#fff}
+@media(max-width:620px){.game-status-panel{margin:12px 2px 0;padding:11px}.status-event b{font-size:12px}.status-event small{font-size:9px}}
