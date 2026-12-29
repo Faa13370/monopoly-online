@@ -15,7 +15,9 @@ function building(group,x,z,color,kind=0){
  box(w+.035,.045,d+.035,color,x,h+.1,z,group);
  for(let yy=.25;yy<h;yy+=.24)for(let xx=-w/2+.09;xx<w/2-.03;xx+=.17){
   const face=box(.075,.09,.012,'#8fc2c7',x+xx,yy,z+d/2+.008,group);face.material=mat('#9ccbd0',.28);
+  const rear=box(.075,.09,.012,'#8fc2c7',x+xx,yy,z-d/2-.008,group);rear.material=mat('#9ccbd0',.28);
   const face2=box(.012,.09,.075,'#8fc2c7',x+w/2+.008,yy,z+xx,group);face2.material=mat('#9ccbd0',.28);
+  const side=box(.012,.09,.075,'#8fc2c7',x-w/2-.008,yy,z+xx,group);side.material=mat('#9ccbd0',.28);
  }
  box(w*.35,.08,d*.35,'#6c716b',x,h+.17,z,group);
 }
@@ -37,7 +39,7 @@ export default function CityBoard({players,properties,selectedSpace,onSelectSpac
   const root=host.current;if(!root)return;
   const scene=new THREE.Scene();scene.background=new THREE.Color('#d8e4dc');scene.fog=new THREE.Fog('#d8e4dc',18,34);
   const camera=new THREE.PerspectiveCamera(39,root.clientWidth/root.clientHeight,.1,100);camera.position.set(11,13,14);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(root.clientWidth,root.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(root.clientWidth,root.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
   const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;controls.minDistance=9;controls.maxDistance=24;controls.maxPolarAngle=Math.PI*.46;controls.target.set(0,0,0);
   scene.add(new THREE.HemisphereLight('#ffffff','#738779',2.1));const sun=new THREE.DirectionalLight('#fff2d5',3.2);sun.position.set(-7,14,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;scene.add(sun);
   const city=new THREE.Group();scene.add(city);
