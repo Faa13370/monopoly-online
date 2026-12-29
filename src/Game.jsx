@@ -71,6 +71,7 @@ export default function Game({roomInfo,players,game,myUserId,db,onLeave}){
   return()=>{live=false;db.removeChannel(channel)};
  },[roomInfo.id,db]);
 
+ useEffect(()=>{setAuctionBid(String((auction?.current_bid||0)+10))},[auction?.current_bid]);
  const current=players.find(p=>p.id===game.current_player_id);
  const mine=players.find(p=>p.user_id===myUserId);
  const myTurn=!!mine&&mine.id===game.current_player_id;
