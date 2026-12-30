@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "monopoly-online",
+  "name": "monopoly",
   "compatibility_date": "2026-12-28",
   "assets": {
     "directory": "./dist",
